@@ -119,6 +119,12 @@
             <groupId>io.github.yuku123</groupId>
             <artifactId>z-util-core</artifactId>
         </dependency>
+        <!-- z-util-http-core：SSE 切帧（SseParser） -->
+        <dependency>
+            <groupId>io.github.yuku123</groupId>
+            <artifactId>z-util-http-core</artifactId>
+            <version>1.2.3</version>
+        </dependency>
 
         <!-- CLI 命令解析（地板与 fleet 都不管 info.picocli ⇒ 面值 4.7.6 留着） -->
         <dependency>

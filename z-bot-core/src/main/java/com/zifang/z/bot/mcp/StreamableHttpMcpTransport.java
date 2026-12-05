@@ -8,6 +8,8 @@ import org.slf4j.LoggerFactory;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import com.zifang.util.http.sse.SseEvent;
+import com.zifang.util.http.sse.SseParser;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
@@ -492,36 +494,10 @@ public final class StreamableHttpMcpTransport implements McpTransport, McpNotifi
         if (sse == null || sse.isEmpty()) {
             return out;
         }
-        StringBuilder data = new StringBuilder();
-        boolean inFrame = false;
-        for (String raw : sse.split("\r?\n", -1)) {
-            String line = raw;
-            if (line.isEmpty()) {
-                if (inFrame && data.length() > 0) {
-                    out.add(data.toString());
-                    data.setLength(0);
-                }
-                inFrame = false;
-                continue;
-            }
-            if (line.startsWith(":")) {
-                continue; // keep-alive 注释
-            }
-            if (line.startsWith("data:")) {
-                String v = line.substring(5);
-                if (v.startsWith(" ")) {
-                    v = v.substring(1);
-                }
-                if (data.length() > 0) {
-                    data.append('\n');
-                }
-                data.append(v);
-                inFrame = true;
-            }
-            // event:/id:/retry: 对 JSON-RPC over SSE 是固定值或断点续传用，本实现不需要
-        }
-        if (data.length() > 0) {
-            out.add(data.toString());
+        // 切帧交给 z-util 的 SseParser（多行 data 用 \n 拼、注释行忽略、空行结束一帧、
+        // 流结束补发残帧 —— 与本方法原有口径逐条一致），这里只保留「取每帧 data」这一层。
+        for (SseEvent event : SseParser.parse(sse)) {
+            out.add(event.data());
         }
         return out;
     }
@@ -562,33 +538,15 @@ public final class StreamableHttpMcpTransport implements McpTransport, McpNotifi
             }
             noteWire("GET notification-stream -> 200 text/event-stream");
             InputStream in = c.getInputStream();
-            StringBuilder data = new StringBuilder();
-            boolean inFrame = false;
             java.io.BufferedReader rd =
                     new java.io.BufferedReader(new java.io.InputStreamReader(in, StandardCharsets.UTF_8));
+            // 切帧交给 z-util 的 SseParser。⚠ 刻意**不**在 EOF 调 finish()：
+            // 原实现连接断开时残帧直接丢弃（半截 JSON 交给上层反而危险），保持同一口径。
+            SseParser sse = new SseParser();
             String line;
             while (getStreamRunning && (line = rd.readLine()) != null) {
-                if (line.isEmpty()) {
-                    if (inFrame && data.length() > 0) {
-                        onFrame(data.toString());
-                        data.setLength(0);
-                    }
-                    inFrame = false;
-                    continue;
-                }
-                if (line.startsWith(":")) {
-                    continue;
-                }
-                if (line.startsWith("data:")) {
-                    String v = line.substring(5);
-                    if (v.startsWith(" ")) {
-                        v = v.substring(1);
-                    }
-                    if (data.length() > 0) {
-                        data.append('\n');
-                    }
-                    data.append(v);
-                    inFrame = true;
+                for (SseEvent event : sse.feed(line + "\n")) {
+                    onFrame(event.data());
                 }
             }
         } catch (IOException e) {

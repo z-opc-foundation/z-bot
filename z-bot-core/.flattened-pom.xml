@@ -156,6 +156,12 @@
       <scope>compile</scope>
     </dependency>
     <dependency>
+      <groupId>io.github.yuku123</groupId>
+      <artifactId>z-util-http-core</artifactId>
+      <version>1.2.3</version>
+      <scope>compile</scope>
+    </dependency>
+    <dependency>
       <groupId>info.picocli</groupId>
       <artifactId>picocli</artifactId>
       <version>4.7.6</version>

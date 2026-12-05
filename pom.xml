@@ -123,6 +123,12 @@
                 <artifactId>z-util-core</artifactId>
                 <version>1.2.3</version>
             </dependency>
+            <!-- SSE 切帧用 z-util-http-core 的 SseParser -->
+            <dependency>
+                <groupId>io.github.yuku123</groupId>
+                <artifactId>z-util-http-core</artifactId>
+                <version>1.2.3</version>
+            </dependency>
             <dependency>
                 <groupId>io.github.yuku123</groupId>
                 <artifactId>z-util-parser-json</artifactId>
