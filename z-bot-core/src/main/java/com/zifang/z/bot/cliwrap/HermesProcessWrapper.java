@@ -1,11 +1,15 @@
 package com.zifang.z.bot.cliwrap;
 
 import com.zifang.util.core.lang.RandomUtil;
+import com.zifang.util.http.sse.SseEvent;
+import com.zifang.util.http.sse.SseParser;
 import com.zifang.z.bot.cliwrap.dto.ChatCompletionRequest;
 import com.zifang.z.bot.cliwrap.dto.ChatCompletionResponse;
 import com.zifang.z.bot.cliwrap.CliAgentConfig;
 
 import java.io.*;
+import java.util.ArrayList;
+import java.util.List;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
@@ -47,21 +51,25 @@ public class HermesProcessWrapper implements CliAgentWrapper {
             InputStream is = conn.getInputStream();
             BufferedReader reader = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8));
 
+            // SSE 切帧交给 z-util 的 SseParser：手写 startsWith("data: ") + substring(6) 会把
+            // `data:{...}`（冒号后无空格）整帧丢掉、也无法处理多行 data 与注释行。
+            // ⚠ 刻意不在 EOF 调 finish()：保持原实现「连接断开时残帧丢弃」的口径。
+            SseParser sse = new SseParser();
             String line;
-            while ((line = reader.readLine()) != null) {
-                if (!line.startsWith("data: ")) {
-                    continue;
-                }
-                String payload = line.substring(6).trim();
-                if ("[DONE]".equals(payload)) {
-                    break;
-                }
-                String delta = StreamJsonParser.extractDelta(payload);
-                if (delta != null && !delta.isEmpty()) {
-                    fullReply.append(delta);
-                    String sseChunk = ChatCompletionResponse.sseChunk(completionId, model, created, delta);
-                    sseOut.write(sseChunk.getBytes(StandardCharsets.UTF_8));
-                    sseOut.flush();
+            boolean done = false;
+            while (!done && (line = reader.readLine()) != null) {
+                for (String payload : completedFrames(sse, line)) {
+                    if ("[DONE]".equals(payload.trim())) {
+                        done = true;
+                        break;
+                    }
+                    String delta = StreamJsonParser.extractDelta(payload);
+                    if (delta != null && !delta.isEmpty()) {
+                        fullReply.append(delta);
+                        String sseChunk = ChatCompletionResponse.sseChunk(completionId, model, created, delta);
+                        sseOut.write(sseChunk.getBytes(StandardCharsets.UTF_8));
+                        sseOut.flush();
+                    }
                 }
             }
 
@@ -92,18 +100,20 @@ public class HermesProcessWrapper implements CliAgentWrapper {
             InputStream is = conn.getInputStream();
             BufferedReader reader = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8));
 
+            // 同流式那处：切帧交给 SseParser，EOF 不补发残帧（保持原口径）
+            SseParser sse = new SseParser();
             String line;
-            while ((line = reader.readLine()) != null) {
-                if (!line.startsWith("data: ")) {
-                    continue;
-                }
-                String payload = line.substring(6).trim();
-                if ("[DONE]".equals(payload)) {
-                    break;
-                }
-                String delta = StreamJsonParser.extractDelta(payload);
-                if (delta != null && !delta.isEmpty()) {
-                    fullReply.append(delta);
+            boolean done = false;
+            while (!done && (line = reader.readLine()) != null) {
+                for (String payload : completedFrames(sse, line)) {
+                    if ("[DONE]".equals(payload.trim())) {
+                        done = true;
+                        break;
+                    }
+                    String delta = StreamJsonParser.extractDelta(payload);
+                    if (delta != null && !delta.isEmpty()) {
+                        fullReply.append(delta);
+                    }
                 }
             }
 
@@ -205,6 +215,19 @@ public class HermesProcessWrapper implements CliAgentWrapper {
         } catch (IOException e) {
             return "";
         }
+    }
+
+    /**
+     * 把一行 SSE 喂给解析器，返回这一步**已完成**的帧 data（可能为空列表）。
+     *
+     * <p>抽成静态方法是为了能脱离 gateway 连接单测切帧口径。
+     */
+    static List<String> completedFrames(SseParser parser, String line) {
+        List<String> out = new ArrayList<>();
+        for (SseEvent event : parser.feed(line + "\n")) {
+            out.add(event.data());
+        }
+        return out;
     }
 
     /**
