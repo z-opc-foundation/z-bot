@@ -1,5 +1,6 @@
 package com.zifang.z.bot.channel;
 
+import com.zifang.util.core.lang.StringUtil;
 import com.zifang.z.bot.agent.BotAgent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -622,6 +623,6 @@ public final class ChannelRegistry {
     }
 
     private static boolean isBlank(String v) {
-        return v == null || v.trim().isEmpty();
+        return StringUtil.isBlank(v);
     }
 }

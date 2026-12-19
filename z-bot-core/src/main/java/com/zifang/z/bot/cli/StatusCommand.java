@@ -1,5 +1,6 @@
 package com.zifang.z.bot.cli;
 
+import com.zifang.util.core.lang.StringUtil;
 import com.zifang.z.bot.config.BotConfig;
 import com.zifang.z.bot.session.SessionManager;
 import com.zifang.z.bot.tool.BuiltinTools;
@@ -59,6 +60,6 @@ public class StatusCommand implements Callable<Integer> {
     }
 
     private static boolean isBlank(String v) {
-        return v == null || v.trim().isEmpty();
+        return StringUtil.isBlank(v);
     }
 }
