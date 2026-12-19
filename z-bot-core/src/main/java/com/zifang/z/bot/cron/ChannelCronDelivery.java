@@ -8,6 +8,7 @@ import org.slf4j.LoggerFactory;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import com.zifang.util.core.lang.StringUtil;
 
 /**
  * cron 结果的通道投递（对齐 hermes {@code scheduler.py:_deliver_result} 的路由段）。
@@ -269,11 +270,7 @@ public final class ChannelCronDelivery implements CronDelivery {
     }
 
     private static String trimToNull(String v) {
-        if (v == null) {
-            return null;
-        }
-        String t = v.trim();
-        return t.isEmpty() ? null : t;
+        return StringUtil.trimToNull(v);
     }
 
     /** 一个投递目标 = 通道名 + 反向寻址用的会话 id（{@code OutboundMessage.replyTo}）。 */
