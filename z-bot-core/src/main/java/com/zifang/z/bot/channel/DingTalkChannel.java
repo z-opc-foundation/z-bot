@@ -130,7 +130,7 @@ public final class DingTalkChannel implements Channel {
         if (inboundSecret != null && !inboundSecret.trim().isEmpty()) {
             return inboundSecret.trim();
         }
-        return secret == null ? "" : secret.trim();
+        return StringUtil.trimToEmpty(secret);
     }
 
     @Override

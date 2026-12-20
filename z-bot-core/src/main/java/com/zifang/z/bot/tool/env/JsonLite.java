@@ -1,5 +1,7 @@
 package com.zifang.z.bot.tool.env;
 
+import com.zifang.util.core.lang.StringUtil;
+
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -21,8 +23,7 @@ final class JsonLite {
 
     /** 顶层字符串字段（{@code "Id":"abc"}）。找不到返 null。 */
     static String string(String json, String key) {
-        Object v = get(json, key);
-        return v == null ? null : String.valueOf(v);
+        return StringUtil.toString(get(json, key));
     }
 
     /** 顶层或一层嵌套的整数（{@code {"State":{"ExitCode":7}}}）。找不到返 fallback。 */

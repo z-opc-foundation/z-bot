@@ -414,7 +414,7 @@ public final class SkillLoader {
 
     private static String stripQuotes(String v) {
         if (v == null || v.length() < 2) {
-            return v == null ? "" : v.trim();
+            return StringUtil.trimToEmpty(v);
         }
         String s = v.trim();
         if ((s.startsWith("\"") && s.endsWith("\"")) || (s.startsWith("'") && s.endsWith("'"))) {
