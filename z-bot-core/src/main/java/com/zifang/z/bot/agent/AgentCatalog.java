@@ -20,6 +20,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import com.zifang.util.core.lang.StringUtil;
 
 /**
  * 桌面端 {@code /v1/agents} 面背后的 agent 目录。
@@ -202,6 +203,6 @@ public final class AgentCatalog {
     }
 
     private static String str(Object o) {
-        return o == null ? "" : String.valueOf(o).trim();
+        return StringUtil.trimToEmpty(StringUtil.toString(o));
     }
 }

@@ -20,6 +20,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
+import com.zifang.util.core.lang.StringUtil;
 
 /**
  * delegate_task 子代理树（对齐 hermes subagent）：
@@ -575,7 +576,7 @@ public final class DelegateManager {
 
     private static String str(Map<String, Object> args, String key) {
         Object v = args == null ? null : args.get(key);
-        return v == null ? "" : v.toString();
+        return StringUtil.nullToEmpty(StringUtil.toString(v));
     }
 
     private static String slug(String label) {

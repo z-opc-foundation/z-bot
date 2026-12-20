@@ -36,6 +36,7 @@ import javax.crypto.Cipher;
 import javax.crypto.Mac;
 import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
+import com.zifang.util.core.lang.StringUtil;
 
 /**
  * 飞书消息通道：入站用 HTTPS webhook + 签名校验（+ 加密模式解密），
@@ -658,7 +659,7 @@ public final class FeishuChannel implements Channel {
     }
 
     private static String str(Object v) {
-        return v == null ? "" : v.toString();
+        return StringUtil.nullToEmpty(StringUtil.toString(v));
     }
 
     @SuppressWarnings("unchecked")

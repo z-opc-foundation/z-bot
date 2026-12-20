@@ -22,6 +22,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
+import com.zifang.util.core.lang.StringUtil;
 
 /**
  * 通用 Webhook 通道：上游服务 POST 消息进来 → 转 {@link ChannelMessage} 给 bus；
@@ -284,6 +285,6 @@ public final class WebhookChannel implements Channel {
     }
 
     private static String str(Object v) {
-        return v == null ? "" : v.toString();
+        return StringUtil.nullToEmpty(StringUtil.toString(v));
     }
 }

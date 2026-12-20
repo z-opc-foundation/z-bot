@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
+import com.zifang.util.core.lang.StringUtil;
 
 /**
  * z-msg 通道（outbound-only）：把一条出站消息交给 <b>z-msg</b> 的
@@ -387,7 +388,7 @@ public final class ZMsgChannel implements Channel {
     }
 
     private static String str(Object v) {
-        return v == null ? "" : v.toString();
+        return StringUtil.nullToEmpty(StringUtil.toString(v));
     }
 
     private static String abbreviate(String s) {

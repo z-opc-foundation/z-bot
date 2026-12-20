@@ -10,6 +10,7 @@ import com.zifang.util.json.JsonUtil;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import com.zifang.util.core.lang.StringUtil;
 
 /**
  * memory 工具：agent 主动读写长期记忆三层。
@@ -223,6 +224,6 @@ public final class MemoryTools {
 
     private static String str(Map<String, Object> args, String key) {
         Object v = args == null ? null : args.get(key);
-        return v == null ? "" : v.toString();
+        return StringUtil.nullToEmpty(StringUtil.toString(v));
     }
 }

@@ -28,6 +28,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
+import com.zifang.util.core.lang.StringUtil;
 
 /**
  * 钉钉消息通道：入站 webhook + 加签校验，出站<b>真发 HTTP</b> 到钉钉群机器人 webhook。
@@ -509,7 +510,7 @@ public final class DingTalkChannel implements Channel {
     }
 
     private static String str(Object v) {
-        return v == null ? "" : v.toString();
+        return StringUtil.nullToEmpty(StringUtil.toString(v));
     }
 
     /**

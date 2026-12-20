@@ -46,6 +46,7 @@ import java.util.Properties;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ExecutorService;
+import com.zifang.util.core.lang.StringUtil;
 
 /**
  * HTTP 通道 — JDK 内置 {@link HttpServer}，无 Spring / 无 z-util-http。
@@ -1829,7 +1830,7 @@ public final class HttpChannel {
     }
 
     private static String str(Object v) {
-        return v == null ? "" : v.toString();
+        return StringUtil.nullToEmpty(StringUtil.toString(v));
     }
 
     private static String or(String v, String fallback) {

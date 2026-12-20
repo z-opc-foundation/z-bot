@@ -17,6 +17,7 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import com.zifang.util.core.lang.StringUtil;
 
 /**
  * 桌面端本地执行模式的项目目录（{@code configDir/projects.json}）。
@@ -225,6 +226,6 @@ public final class LocalProjectStore {
     }
 
     private static String str(Object o) {
-        return o == null ? "" : String.valueOf(o).trim();
+        return StringUtil.trimToEmpty(StringUtil.toString(o));
     }
 }

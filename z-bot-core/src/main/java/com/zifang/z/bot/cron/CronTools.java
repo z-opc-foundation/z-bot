@@ -6,6 +6,7 @@ import com.zifang.z.bot.tool.Toolkit;
 
 import java.util.List;
 import java.util.Map;
+import com.zifang.util.core.lang.StringUtil;
 
 /**
  * cronjob 工具：agent 自建/管理定时任务（到点后由调度器 spawn 隔离 agent 执行 prompt）。
@@ -96,6 +97,6 @@ public final class CronTools {
 
     private static String str(Map<String, Object> args, String key) {
         Object v = args == null ? null : args.get(key);
-        return v == null ? "" : v.toString();
+        return StringUtil.nullToEmpty(StringUtil.toString(v));
     }
 }

@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
+import com.zifang.util.core.lang.StringUtil;
 
 /**
  * 送达义务台账（对标 {@code hermes gateway/delivery_ledger.py} 341 行）：
@@ -1024,6 +1025,6 @@ public final class DeliveryLedger {
     }
 
     private static String str(String in) {
-        return in == null ? "" : in;
+        return StringUtil.nullToEmpty(in);
     }
 }

@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import com.zifang.util.core.lang.StringUtil;
 
 /**
  * {@link Msg} ↔ 平面 Map 双向序列化 — JSON 文件与 state.db 共用同一种行格式，
@@ -156,6 +157,6 @@ public final class MsgCodec {
     }
 
     private static String str(Object v) {
-        return v == null ? null : v.toString();
+        return StringUtil.toString(v);
     }
 }

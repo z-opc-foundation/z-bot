@@ -11,6 +11,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import com.zifang.util.core.lang.StringUtil;
 
 /**
  * SKILL.md 加载器：frontmatter(name/description/version/platforms/environments/prerequisites/metadata) + 正文。
@@ -408,7 +409,7 @@ public final class SkillLoader {
     }
 
     private static String str(Object v) {
-        return v == null ? "" : String.valueOf(v).trim();
+        return StringUtil.trimToEmpty(StringUtil.toString(v));
     }
 
     private static String stripQuotes(String v) {

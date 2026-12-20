@@ -18,6 +18,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import com.zifang.util.core.lang.StringUtil;
 
 /**
  * {@code <configDir>/state.db} 会话持久化 — SQLite + WAL + 版本化 schema。
@@ -2042,7 +2043,7 @@ public class StateStore {
     }
 
     private static String str(Object v) {
-        return v == null ? null : v.toString();
+        return StringUtil.toString(v);
     }
 
     private static void close(PreparedStatement ps) {
