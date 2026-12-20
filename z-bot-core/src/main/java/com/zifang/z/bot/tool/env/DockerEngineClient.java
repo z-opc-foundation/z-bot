@@ -1,6 +1,7 @@
 package com.zifang.z.bot.tool.env;
 
 import java.io.ByteArrayOutputStream;
+import com.zifang.util.core.lang.StringUtil;
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -50,7 +51,7 @@ final class DockerEngineClient {
     }
 
     static DockerEngineClient forHost(String dockerHost, int timeoutMillis) throws ExecEnvException {
-        String v = dockerHost == null ? "" : dockerHost.trim();
+        String v = StringUtil.trimToEmpty(dockerHost);
         if (v.isEmpty()) {
             throw new ExecEnvException(ExecEnvException.Code.DOCKER_UNAVAILABLE,
                     "exec.env.docker.host 没配（DOCKER_HOST 也没有），不猜、不降级");

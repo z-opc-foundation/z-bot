@@ -1196,7 +1196,7 @@ public class StateStore {
 
     /** 按关键词搜消息，返回命中 (session_id, 片段) 列表；FTS5 不可用时走 LIKE。 */
     public synchronized List<SearchHit> search(String keyword, int limit) {
-        final String kw = keyword == null ? null : keyword.trim();
+        final String kw = StringUtil.trim(keyword);
         final int n = limit;
         if (kw == null || kw.isEmpty()) {
             return new ArrayList<SearchHit>();

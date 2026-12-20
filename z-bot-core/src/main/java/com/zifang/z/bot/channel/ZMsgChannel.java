@@ -178,7 +178,7 @@ public final class ZMsgChannel implements Channel {
                     + " —— z-msg 的地址必须由 manifest（channel.zmsg.config.base-url）显式给出，"
                     + "仓内不写死任何地址", lacking);
         }
-        String receiver = message.replyTo == null ? "" : message.replyTo.trim();
+        String receiver = StringUtil.trimToEmpty(message.replyTo);
         if (receiver.isEmpty()) {
             throw new IOException("zmsg 出站没有收件人（replyTo 为空）—— 收件人由投递方给出，"
                     + "z-bot 侧不猜");

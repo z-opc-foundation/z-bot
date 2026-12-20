@@ -1,6 +1,7 @@
 package com.zifang.z.bot.skill;
 
 import java.util.ArrayList;
+import com.zifang.util.core.lang.StringUtil;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -135,7 +136,7 @@ public final class SkillCommands {
                         s.hiddenReason + "（不进命令表；显式 /skill " + s.name + " 仍可加载）"));
                 continue;
             }
-            String declared = s.slash == null ? "" : s.slash.trim();
+            String declared = StringUtil.trimToEmpty(s.slash);
             String base = declared.isEmpty() ? s.name : declared;
             String slug = slug(base);
             if (slug.isEmpty()) {
@@ -297,7 +298,7 @@ public final class SkillCommands {
                 sb.append("\n[相关技能: ").append(String.join(", ", s.relatedSkills)).append("]");
             }
         }
-        String instr = instruction == null ? "" : instruction.trim();
+        String instr = StringUtil.trimToEmpty(instruction);
         if (!instr.isEmpty()) {
             sb.append("\n\n用户的原始诉求（照它干活）:\n").append(instr);
         }

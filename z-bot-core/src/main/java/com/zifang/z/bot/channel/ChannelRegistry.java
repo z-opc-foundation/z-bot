@@ -359,7 +359,7 @@ public final class ChannelRegistry {
             if (!s.declaredBy.contains(source)) {
                 s.declaredBy.add(source);
             }
-            applyField(s, tail, value == null ? "" : value.trim(), raw);
+            applyField(s, tail, StringUtil.trimToEmpty(value), raw);
         }
     }
 

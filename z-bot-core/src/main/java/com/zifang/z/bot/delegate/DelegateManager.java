@@ -462,7 +462,7 @@ public final class DelegateManager {
 
     /** {@code /background result <id>} — 取回已完成委托的回复（这一次拉取本身就是一次投递）。 */
     public synchronized String asyncResult(String id) {
-        String key = id == null ? "" : id.trim();
+        String key = StringUtil.trimToEmpty(id);
         AsyncDelegation d = async.get(key);
         if (d == null) {
             return "未知委托 id: " + id;

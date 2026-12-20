@@ -1,6 +1,7 @@
 package com.zifang.z.bot.channel;
 
 import com.zifang.util.json.JsonUtil;
+import com.zifang.util.core.lang.StringUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -168,7 +169,7 @@ public final class DeadTargets {
         try {
             newly = !dead.containsKey(key);
             Map<String, Object> entry = new LinkedHashMap<String, Object>();
-            entry.put("platform", platform == null ? "" : platform.trim().toLowerCase(java.util.Locale.ROOT));
+            entry.put("platform", StringUtil.trimToEmpty(platform).toLowerCase(java.util.Locale.ROOT));
             entry.put("chat_id", chatId);
             entry.put("reason", reason == null ? "" : (reason.length() > 200 ? reason.substring(0, 200) : reason));
             entry.put("marked_at", Long.valueOf(System.currentTimeMillis()));
@@ -235,7 +236,7 @@ public final class DeadTargets {
     }
 
     private static String normalize(String platform, String chatId) {
-        return (platform == null ? "" : platform.trim().toLowerCase(java.util.Locale.ROOT))
+        return (StringUtil.trimToEmpty(platform).toLowerCase(java.util.Locale.ROOT))
                 + ":" + chatId.trim();
     }
 

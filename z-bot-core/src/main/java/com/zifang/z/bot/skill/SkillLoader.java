@@ -265,7 +265,7 @@ public final class SkillLoader {
             return true;
         }
         for (String p : platforms) {
-            String norm = p == null ? "" : p.trim().toLowerCase(Locale.ROOT);
+            String norm = StringUtil.trimToEmpty(p).toLowerCase(Locale.ROOT);
             if (norm.isEmpty()) {
                 continue;
             }
@@ -293,7 +293,7 @@ public final class SkillLoader {
             return true;
         }
         for (String e : environments) {
-            String norm = e == null ? "" : e.trim().toLowerCase(Locale.ROOT);
+            String norm = StringUtil.trimToEmpty(e).toLowerCase(Locale.ROOT);
             if (norm.isEmpty()) {
                 continue;
             }

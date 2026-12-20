@@ -1,6 +1,7 @@
 package com.zifang.z.bot.delegate;
 
 import com.zifang.util.json.JsonCursor;
+import com.zifang.util.core.lang.StringUtil;
 import com.zifang.util.json.JsonUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -114,7 +115,7 @@ public final class DelegationLedger {
     // ================= 目录 / id =================
 
     static String checkedId(String id) {
-        String s = id == null ? "" : id.trim();
+        String s = StringUtil.trimToEmpty(id);
         if (!ID_OK.matcher(s).matches()) {
             throw new IllegalArgumentException("非法委托 id（不可作为目录名）: " + id);
         }

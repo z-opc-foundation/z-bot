@@ -146,7 +146,7 @@ public final class SlashRegistry {
 
                 @Override
                 public String description() {
-                    String d = skill.description == null ? "" : skill.description.trim();
+                    String d = StringUtil.trimToEmpty(skill.description);
                     if (d.length() > 60) {
                         d = d.substring(0, 60) + "…";
                     }

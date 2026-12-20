@@ -1,6 +1,7 @@
 package com.zifang.z.bot.agent;
 
 import com.zifang.util.json.JsonUtil;
+import com.zifang.util.core.lang.StringUtil;
 import com.zifang.util.json.define.TypeReference;
 import com.zifang.z.agent.kernel.agent.AgentContext;
 import com.zifang.z.agent.kernel.agent.ContextEngine;
@@ -1071,7 +1072,7 @@ public class BotAgent {
     public String skillsManage(String args) {
         List<SkillLoader.Skill> local = skillsRoot == null
                 ? Collections.<SkillLoader.Skill>emptyList() : SkillLoader.scan(skillsRoot);
-        String a = args == null ? "" : args.trim();
+        String a = StringUtil.trimToEmpty(args);
         String lower = a.toLowerCase();
         if (lower.startsWith("view")) {
             String name = a.length() > 4 ? a.substring(4).trim() : "";
@@ -1431,7 +1432,7 @@ public class BotAgent {
         if (memoryStore == null) {
             return "未启用本地记忆";
         }
-        String a = args == null ? "" : args.trim();
+        String a = StringUtil.trimToEmpty(args);
         boolean user = a.toLowerCase().contains("user");
         if (a.toLowerCase().startsWith("pending")) {
             ToolCall p = pendingConfirmation;
@@ -1464,7 +1465,7 @@ public class BotAgent {
         if (cronScheduler == null) {
             return "未启用 cron 调度（config 模式启动后可用）";
         }
-        String a = args == null ? "" : args.trim();
+        String a = StringUtil.trimToEmpty(args);
         if (a.toLowerCase().startsWith("add")) {
             String rest = a.substring(3).trim();
             String[] parts = rest.split("\\|");
@@ -1529,7 +1530,7 @@ public class BotAgent {
         if (delegation == null) {
             return "未启用子代理委托（agent.delegate.max.depth=0 或测试桩）";
         }
-        return delegation.submitAsync(args == null ? "" : args.trim());
+        return delegation.submitAsync(StringUtil.trimToEmpty(args));
     }
 
     /** {@code /agents} — 查看异步委托台账。 */
@@ -1611,7 +1612,7 @@ public class BotAgent {
         if (mcpManager == null) {
             return "未启用 MCP（config 中 mcp.servers 为空时不会启动）";
         }
-        String a = args == null ? "" : args.trim().toLowerCase();
+        String a = StringUtil.trimToEmpty(args).toLowerCase();
         if (a.startsWith("reload")) {
             int total = mcpManager.reload();
             return "MCP reload 完成，共注册 " + total + " 个工具";
@@ -1911,7 +1912,7 @@ public class BotAgent {
      * 并把"它为什么没进命令表"照实说出来；缺前置时只降级、不丢技能。</p>
      */
     public String invokeSkillByName(String args) {
-        String a = args == null ? "" : args.trim();
+        String a = StringUtil.trimToEmpty(args);
         if (a.isEmpty()) {
             return "格式: /skill <name> [指令]";
         }

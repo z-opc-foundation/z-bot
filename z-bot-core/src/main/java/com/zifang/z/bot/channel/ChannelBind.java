@@ -1,6 +1,7 @@
 package com.zifang.z.bot.channel;
 
 import java.io.IOException;
+import com.zifang.util.core.lang.StringUtil;
 import java.net.InetAddress;
 
 /**
@@ -20,7 +21,7 @@ final class ChannelBind {
 
     /** host 为空 ⇒ 回环；否则按字面解析（{@code 0.0.0.0} = 显式通配 opt-in）。 */
     static InetAddress resolve(String host) throws IOException {
-        String h = host == null ? "" : host.trim();
+        String h = StringUtil.trimToEmpty(host);
         return h.isEmpty() ? InetAddress.getLoopbackAddress() : InetAddress.getByName(h);
     }
 

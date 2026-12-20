@@ -54,7 +54,7 @@ public final class LocalProjectStore {
         if (name == null || name.trim().isEmpty()) {
             throw new IllegalArgumentException("name 不能为空");
         }
-        String d = dir == null ? "" : dir.trim();
+        String d = StringUtil.trimToEmpty(dir);
         if (!d.isEmpty()) {
             File f = new File(d);
             if (!f.exists() || !f.isDirectory()) {

@@ -1,5 +1,7 @@
 package com.zifang.z.bot.memory;
 
+import com.zifang.util.core.lang.StringUtil;
+
 /**
  * 一条条目级写操作 —— 对齐 hermes {@code apply_batch()} 吃的
  * {@code {"action": "add|replace|remove", "content": …, "old_text": …}}。
@@ -46,8 +48,8 @@ public final class MemoryOp {
             throw new IllegalArgumentException("kind 不能为空");
         }
         this.kind = kind;
-        this.content = content == null ? "" : content.trim();
-        this.oldText = oldText == null ? "" : oldText.trim();
+        this.content = StringUtil.trimToEmpty(content);
+        this.oldText = StringUtil.trimToEmpty(oldText);
     }
 
     public static MemoryOp append(String content) {

@@ -1,6 +1,7 @@
 package com.zifang.z.bot.cron;
 
 import java.time.Instant;
+import com.zifang.util.core.lang.StringUtil;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -49,7 +50,7 @@ public final class CronSchedule {
     }
 
     public static CronSchedule parse(String expr) {
-        String e = expr == null ? "" : expr.trim().toLowerCase(Locale.ROOT);
+        String e = StringUtil.trimToEmpty(expr).toLowerCase(Locale.ROOT);
         Matcher m = EVERY.matcher(e);
         if (m.matches()) {
             long n = Long.parseLong(m.group(1));

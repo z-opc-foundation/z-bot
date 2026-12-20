@@ -1,6 +1,7 @@
 package com.zifang.z.bot.memory;
 
 import java.util.ArrayList;
+import com.zifang.util.core.lang.StringUtil;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -114,7 +115,7 @@ public final class MemoryWriteGate {
 
     /** 同正文条目是否已存在（幂等去重，对齐她的 "Entry already exists (no duplicate added)"）。 */
     public static boolean isDuplicate(List<String> entries, String body) {
-        String b = body == null ? "" : body.trim();
+        String b = StringUtil.trimToEmpty(body);
         for (String e : entries) {
             if (MemoryDriftGuard.entryBody(e).equals(b)) {
                 return true;

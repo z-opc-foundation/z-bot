@@ -1,6 +1,7 @@
 package com.zifang.z.bot.delegate;
 
 import java.util.Locale;
+import com.zifang.util.core.lang.StringUtil;
 
 /**
  * 委托生命周期状态（对齐 hermes {@code async_delegations.state} 列：
@@ -38,7 +39,7 @@ public enum DelegateState {
 
     /** 历史裸字符串（{@code AsyncDelegation.status}）→ 枚举；未知 ⇒ 抛。 */
     public static DelegateState fromLegacy(String raw) {
-        String s = raw == null ? "" : raw.trim().toUpperCase(Locale.ROOT);
+        String s = StringUtil.trimToEmpty(raw).toUpperCase(Locale.ROOT);
         if ("QUEUED".equals(s)) {
             return QUEUED;
         }

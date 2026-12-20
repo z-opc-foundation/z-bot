@@ -1110,7 +1110,7 @@ public final class BotConfig {
             this.command = command == null
                     ? Collections.<String>emptyList() : Collections.unmodifiableList(command);
             this.transport = normalizeTransport(transport);
-            this.url = url == null ? "" : url.trim();
+            this.url = StringUtil.trimToEmpty(url);
             this.headers = headers == null || headers.isEmpty()
                     ? Collections.<String, String>emptyMap()
                     : Collections.unmodifiableMap(new java.util.LinkedHashMap<String, String>(headers));

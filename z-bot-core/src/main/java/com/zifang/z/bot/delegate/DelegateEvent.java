@@ -1,6 +1,7 @@
 package com.zifang.z.bot.delegate;
 
 import java.util.Collections;
+import com.zifang.util.core.lang.StringUtil;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
@@ -105,7 +106,7 @@ public enum DelegateEvent {
      * 未知字面量 ⇒ 抛，绝不回 null 让上层"当成没出错"。
      */
     public static DelegateEvent fromLegacyStatus(String raw) {
-        String s = raw == null ? "" : raw.trim().toUpperCase(java.util.Locale.ROOT);
+        String s = StringUtil.trimToEmpty(raw).toUpperCase(java.util.Locale.ROOT);
         if ("QUEUED".equals(s)) {
             return DISPATCH;
         }
