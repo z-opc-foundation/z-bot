@@ -13,6 +13,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
+import com.zifang.util.core.lang.StringUtil;
 
 /**
  * z-bot 运行配置 — 来自 ~/.zbot/config.properties + 环境变量 + 命令行覆盖.
@@ -802,7 +803,7 @@ public final class BotConfig {
     }
 
     private static String trim(String v) {
-        return v == null ? "" : v.trim();
+        return StringUtil.trimToEmpty(v);
     }
 
     private static java.util.List<String> splitCodes(String v) {

@@ -12,6 +12,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import com.zifang.util.core.lang.StringUtil;
 
 /**
  * 斜杠命令注册表 — 单份实现被终端通道与 HTTP 通道共享（对齐 hermes 的 82 个 slash 命令面）。
@@ -239,7 +240,7 @@ public final class SlashRegistry {
     }
 
     private static String trimmed(String v) {
-        return v == null ? "" : v.trim();
+        return StringUtil.trimToEmpty(v);
     }
 
     private static String join(List<String> items) {

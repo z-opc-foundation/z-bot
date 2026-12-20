@@ -424,7 +424,7 @@ public final class SkillLoader {
     }
 
     private static String trim(String v) {
-        return v == null ? "" : v.trim();
+        return StringUtil.trimToEmpty(v);
     }
 
     // ───────────────────────────────────────────────────────────── data class
