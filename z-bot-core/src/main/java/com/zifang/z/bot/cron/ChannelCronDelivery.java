@@ -216,7 +216,7 @@ public final class ChannelCronDelivery implements CronDelivery {
 
     /** 来源能不能解析：只看 {@link CronJob#origin}（她的 job["origin"] 同样只在网关建任务时才有）。 */
     private static Target resolveOrigin(CronJob job) {
-        String o = job == null ? null : trimToNull(job.origin);
+        String o = job == null ? null : StringUtil.trimToNull(job.origin);
         if (o == null) {
             return null;
         }
@@ -269,9 +269,6 @@ public final class ChannelCronDelivery implements CronDelivery {
         return v.isEmpty() ? "local" : v;
     }
 
-    private static String trimToNull(String v) {
-        return StringUtil.trimToNull(v);
-    }
 
     /** 一个投递目标 = 通道名 + 反向寻址用的会话 id（{@code OutboundMessage.replyTo}）。 */
     static final class Target {

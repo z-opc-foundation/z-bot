@@ -80,11 +80,11 @@ public final class MsgCodec {
 
     @SuppressWarnings("unchecked")
     public static Msg fromPlain(Map<String, Object> map) {
-        MessageRole role = parseRole(str(map.get("role")));
-        String content = str(map.get("content"));
-        String contentType = str(map.get("contentType"));
-        String toolCallId = str(map.get("toolCallId"));
-        String toolName = str(map.get("toolName"));
+        MessageRole role = parseRole(StringUtil.toString(map.get("role")));
+        String content = StringUtil.toString(map.get("content"));
+        String contentType = StringUtil.toString(map.get("contentType"));
+        String toolCallId = StringUtil.toString(map.get("toolCallId"));
+        String toolName = StringUtil.toString(map.get("toolName"));
         Map<String, Object> meta = new LinkedHashMap<String, Object>();
         if (toolName != null && !toolName.isEmpty()) {
             meta.put("toolName", toolName);
@@ -99,8 +99,8 @@ public final class MsgCodec {
             for (Object o : (List<Object>) rawTcs) {
                 if (o instanceof Map) {
                     Map<String, Object> tc = (Map<String, Object>) o;
-                    toolCalls.add(new ToolCall(str(tc.get("id")), str(tc.get("name")),
-                            str(tc.get("argumentsJson"))));
+                    toolCalls.add(new ToolCall(StringUtil.toString(tc.get("id")), StringUtil.toString(tc.get("name")),
+                            StringUtil.toString(tc.get("argumentsJson"))));
                 }
             }
         }
@@ -156,7 +156,4 @@ public final class MsgCodec {
         }
     }
 
-    private static String str(Object v) {
-        return StringUtil.toString(v);
-    }
 }

@@ -1046,11 +1046,11 @@ public class StateStore {
                         Map<String, Object> plain = MsgCodec.toPlain(msgs.get(i));
                         ins.setString(1, sid);
                         ins.setInt(2, i);
-                        ins.setString(3, str(plain.get("role")));
-                        ins.setString(4, str(plain.get("content")));
-                        ins.setString(5, str(plain.get("contentType")));
-                        ins.setString(6, str(plain.get("toolName")));
-                        ins.setString(7, str(plain.get("toolCallId")));
+                        ins.setString(3, StringUtil.toString(plain.get("role")));
+                        ins.setString(4, StringUtil.toString(plain.get("content")));
+                        ins.setString(5, StringUtil.toString(plain.get("contentType")));
+                        ins.setString(6, StringUtil.toString(plain.get("toolName")));
+                        ins.setString(7, StringUtil.toString(plain.get("toolCallId")));
                         ins.setString(8, JsonUtil.toJson(plain));
                         ins.setString(9, now);
                         ins.addBatch();
@@ -1099,11 +1099,11 @@ public class StateStore {
                     try {
                         ins.setString(1, sid);
                         ins.setInt(2, next);
-                        ins.setString(3, str(plain.get("role")));
-                        ins.setString(4, str(plain.get("content")));
-                        ins.setString(5, str(plain.get("contentType")));
-                        ins.setString(6, str(plain.get("toolName")));
-                        ins.setString(7, str(plain.get("toolCallId")));
+                        ins.setString(3, StringUtil.toString(plain.get("role")));
+                        ins.setString(4, StringUtil.toString(plain.get("content")));
+                        ins.setString(5, StringUtil.toString(plain.get("contentType")));
+                        ins.setString(6, StringUtil.toString(plain.get("toolName")));
+                        ins.setString(7, StringUtil.toString(plain.get("toolCallId")));
                         ins.setString(8, JsonUtil.toJson(plain));
                         ins.setString(9, now);
                         ins.executeUpdate();
@@ -2042,9 +2042,6 @@ public class StateStore {
                 rs.getString("end_reason"), rs.getInt("archived") != 0);
     }
 
-    private static String str(Object v) {
-        return StringUtil.toString(v);
-    }
 
     private static void close(PreparedStatement ps) {
         try {
