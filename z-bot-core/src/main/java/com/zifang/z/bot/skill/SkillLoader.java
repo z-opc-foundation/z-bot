@@ -206,14 +206,14 @@ public final class SkillLoader {
 
     /** 当前 OS 的逻辑名：macos / linux / windows / unknown。 */
     public static String currentPlatform() {
-        String v = trim(System.getProperty("zbot.skills.platform"));
+        String v = StringUtil.trimToEmpty(System.getProperty("zbot.skills.platform"));
         if (v.isEmpty()) {
-            v = trim(System.getenv("ZBOT_SKILL_PLATFORM"));
+            v = StringUtil.trimToEmpty(System.getenv("ZBOT_SKILL_PLATFORM"));
         }
         if (!v.isEmpty()) {
             return v.toLowerCase(Locale.ROOT);
         }
-        String os = trim(System.getProperty("os.name")).toLowerCase(Locale.ROOT);
+        String os = StringUtil.trimToEmpty(System.getProperty("os.name")).toLowerCase(Locale.ROOT);
         if (os.contains("mac") || os.contains("darwin")) {
             return "macos";
         }
@@ -228,9 +228,9 @@ public final class SkillLoader {
 
     /** 当前激活的运行环境（hermes 同款：探测不到就当没有；空 = 不在任何已知环境里）。 */
     public static List<String> activeEnvironments() {
-        String v = trim(System.getProperty("zbot.skills.environments"));
+        String v = StringUtil.trimToEmpty(System.getProperty("zbot.skills.environments"));
         if (v.isEmpty()) {
-            v = trim(System.getenv("ZBOT_SKILL_ENVIRONMENTS"));
+            v = StringUtil.trimToEmpty(System.getenv("ZBOT_SKILL_ENVIRONMENTS"));
         }
         if (!v.isEmpty()) {
             List<String> out = new ArrayList<String>();
@@ -421,10 +421,6 @@ public final class SkillLoader {
             return s.substring(1, s.length() - 1).trim();
         }
         return s;
-    }
-
-    private static String trim(String v) {
-        return StringUtil.trimToEmpty(v);
     }
 
     // ───────────────────────────────────────────────────────────── data class

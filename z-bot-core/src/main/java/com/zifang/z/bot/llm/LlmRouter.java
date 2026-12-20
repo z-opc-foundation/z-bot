@@ -7,6 +7,7 @@ import com.zifang.z.agent.kernel.llm.provider.DeepSeekProvider;
 import com.zifang.z.agent.kernel.llm.provider.GeminiProvider;
 import com.zifang.z.agent.kernel.llm.provider.OpenAIProvider;
 import com.zifang.z.agent.kernel.llm.provider.QwenProvider;
+import com.zifang.util.core.lang.StringUtil;
 import com.zifang.z.bot.config.BotConfig;
 
 import java.util.List;
@@ -29,7 +30,7 @@ public final class LlmRouter {
         // 多 key（逗号分隔）时这里只构造首 key 的实例；轮换由 KeyPoolLlmProvider 负责
         List<String> keys = provider.getApiKeys();
         String apiKey = keys.isEmpty() ? provider.getApiKey() : keys.get(0);
-        String baseUrl = emptyToNull(provider.getBaseUrl());
+        String baseUrl = StringUtil.trimToNull(provider.getBaseUrl());
         String type = provider.getType() == null ? "openai" : provider.getType().toLowerCase();
         switch (type) {
             case "openai":
@@ -55,7 +56,4 @@ public final class LlmRouter {
         }
     }
 
-    private static String emptyToNull(String v) {
-        return v == null || v.trim().isEmpty() ? null : v.trim();
-    }
 }

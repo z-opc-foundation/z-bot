@@ -1,5 +1,6 @@
 package com.zifang.z.bot.tool.env;
 
+import com.zifang.util.core.lang.StringUtil;
 import com.zifang.z.bot.config.BotConfig;
 
 import java.io.File;
@@ -107,11 +108,11 @@ public final class ExecEnvConfig {
     }
 
     public String raw(String key) {
-        String sys = trim(System.getProperty(key));
+        String sys = StringUtil.trimToEmpty(System.getProperty(key));
         if (!sys.isEmpty()) {
             return sys;
         }
-        String v = trim(props.getProperty(key));
+        String v = StringUtil.trimToEmpty(props.getProperty(key));
         if (!v.isEmpty() && KEY_DOCKER_HOST.equals(key)) {
             return v;
         }
@@ -119,14 +120,14 @@ public final class ExecEnvConfig {
             return v;
         }
         if (KEY_DOCKER_HOST.equals(key)) {
-            String dh = trim(System.getenv("DOCKER_HOST"));
+            String dh = StringUtil.trimToEmpty(System.getenv("DOCKER_HOST"));
             if (!dh.isEmpty()) {
                 return dh;
             }
             return "unix://" + BotConfig.userHome() + "/.docker/run/docker.sock";
         }
         if (KEY_BACKEND.equals(key)) {
-            String v2 = trim(System.getenv("ZBOT_EXEC_ENV_BACKEND"));
+            String v2 = StringUtil.trimToEmpty(System.getenv("ZBOT_EXEC_ENV_BACKEND"));
             if (!v2.isEmpty()) {
                 return v2;
             }
@@ -139,7 +140,7 @@ public final class ExecEnvConfig {
     public boolean osSandboxEnabled() {
         String v = firstNonEmpty(System.getProperty(KEY_OS_SANDBOX), props.getProperty(KEY_OS_SANDBOX),
                 System.getenv("ZBOT_EXEC_ENV_OS_SANDBOX"));
-        v = trim(v).toLowerCase(Locale.ROOT);
+        v = StringUtil.trimToEmpty(v).toLowerCase(Locale.ROOT);
         return "auto".equals(v) || "on".equals(v) || "true".equals(v);
     }
 
@@ -147,7 +148,7 @@ public final class ExecEnvConfig {
     public boolean osSandboxNetworkRestricted() {
         String v = firstNonEmpty(System.getProperty(KEY_OS_SANDBOX_NETWORK), props.getProperty(KEY_OS_SANDBOX_NETWORK),
                 System.getenv("ZBOT_EXEC_ENV_OS_SANDBOX_NETWORK"));
-        v = trim(v).toLowerCase(Locale.ROOT);
+        v = StringUtil.trimToEmpty(v).toLowerCase(Locale.ROOT);
         return !"false".equals(v) && !"off".equals(v) && !"0".equals(v);
     }
 
@@ -159,7 +160,7 @@ public final class ExecEnvConfig {
             return out;
         }
         for (String p : v.split(",")) {
-            String t = trim(p);
+            String t = StringUtil.trimToEmpty(p);
             if (!t.isEmpty()) {
                 out.add(t);
             }
@@ -169,7 +170,7 @@ public final class ExecEnvConfig {
 
     private static String firstNonEmpty(String... candidates) {
         for (String c : candidates) {
-            String t = trim(c);
+            String t = StringUtil.trimToEmpty(c);
             if (!t.isEmpty()) {
                 return t;
             }
@@ -302,9 +303,6 @@ public final class ExecEnvConfig {
 
     // ---- 小工具 ----
 
-    private static String trim(String s) {
-        return s == null ? "" : s.trim();
-    }
 
     private int intOf(String key, int fallback) {
         String v = raw(key);
