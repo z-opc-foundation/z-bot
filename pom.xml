@@ -5,7 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
 
     <!--
-        z-bot: 本地 agent 应用 (对标 Claude Code / Hermes).
+        z-llm-bot: 本地 agent 应用 (对标 Claude Code / Hermes).
         - core: LLM 调用 + Agent runtime + CLI + HTTP server + 本地 sandbox
         - desktop-packager: jpackage 配置 (生成 .dmg / .exe / .deb)
 
@@ -27,11 +27,11 @@
     </parent>
 
     <groupId>io.github.yuku123</groupId>
-    <artifactId>z-bot</artifactId>
+    <artifactId>z-llm-bot</artifactId>
     <version>${revision}</version>
     <packaging>pom</packaging>
 
-    <name>z-bot :: root</name>
+    <name>z-llm-bot :: root</name>
     <description>Agent 桌面端: Tauri 2 桌面壳 + 本地 agent 引擎 (CLI / HTTP+SSE / MCP / ACP), 内置 z-agent-kernel runtime</description>
     <url>https://github.com/z-opc-foundation/z-llm-bot</url>
 
@@ -63,8 +63,8 @@
     </scm>
 
     <modules>
-        <module>z-bot-core</module>
-        <module>z-bot-desktop-packager</module>
+        <module>z-llm-bot-core</module>
+        <module>z-llm-bot-desktop-packager</module>
     </modules>
 
     <properties>
@@ -82,7 +82,7 @@
               `z-boot-parent:1.2.4` 导入的是 `z-boot-fleet:1.0.1`，该 fleet 自己就供
               `z-agent-kernel.version=0.2.1`（同值；fleet 1.0.0 那版才是 0.1.1）。
               同一次现读（2026-10-01 19:1x）：`z-boot-parent:1.2.4` 的 `<z-boot-fleet.version>` 是
-              **1.0.1**，该 fleet 里 `z-agent-kernel.version=0.2.1`、`z-bot.version=0.2.0`、
+              **1.0.1**，该 fleet 里 `z-agent-kernel.version=0.2.1`、本仓版本属性=0.2.0、
               `z-script.version=1.0.1`（fleet 1.0.0 那版才是 0.1.1 / 0.1.0 / 1.0.0）——此前这里写的
               "对 fleet 的 0.1.1"是 fleet 1.0.0 时代的旧读数，已作废。
               可拉性复核（同一次现读 repo1）：13 件 `z-agent-kernel*` 的 `0.2.1` pom **全部 200**
@@ -109,7 +109,7 @@
     <dependencyManagement>
         <dependencies>
             <!--
-                「去 Jackson」campaign 第 1 档（src/main 也切完）：z-bot 主干代码的 readTree/JsonNode
+                「去 Jackson」campaign 第 1 档（src/main 也切完）：z-llm-bot 主干代码的 readTree/JsonNode
                 树导航已全部换成自研 JsonUtil。本仓的 z-util 面值被 z-boot-fleet 钉在 **1.0.22**，
                 而 JsonUtil.toPlainValue / JsonCursor 这套 API 要 **1.2.2** ⇒ 必须在这里抬。
                 三格同笔钉的原因：parser-json 1.2.2 的 pom 依赖 dsl-kernel 1.2.2，而
@@ -141,26 +141,26 @@
             </dependency>
 
             <!-- 自家 3 个 reactor 坐标钉 ${project.version}。继承来的 DM 会改写**传递依赖**的版本，
-                 而 fleet 里 z-bot 那格钉的是 repo1 已发布的那一版（2026-10-01 现读 `z-boot-fleet:1.0.1`
-                 是 `z-bot.version=0.2.0`；本仓 revision 已抬到 0.2.1 ⇒ 永远滞后一格）⇒ 任何
+                 而 fleet 里本仓那格钉的是 repo1 已发布的那一版（2026-10-01 现读 `z-boot-fleet:1.0.1`
+                 是 `本仓版本属性=0.2.0`；本仓 revision 已抬到 0.2.1 ⇒ 永远滞后一格）⇒ 任何
                  指向自家模块的依赖边都会被反向压成旧字节码（z-cache 试点实测踩过：shade 把
                  1.3.5 打进 1.3.6 的包里）。本仓今天还没有 sibling 依赖边（packager 只读 core 的
-                 target 目录），这三条是把面值先钉死。z-bot / z-bot-desktop-packager 是 packaging=pom，
+                 target 目录），这三条是把面值先钉死。z-llm-bot / z-llm-bot-desktop-packager 是 packaging=pom，
                  条目必须带 <type>pom</type>（受管项按 g:a:type:classifier 匹配）。 -->
             <dependency>
                 <groupId>io.github.yuku123</groupId>
-                <artifactId>z-bot</artifactId>
+                <artifactId>z-llm-bot</artifactId>
                 <version>${project.version}</version>
                 <type>pom</type>
             </dependency>
             <dependency>
                 <groupId>io.github.yuku123</groupId>
-                <artifactId>z-bot-core</artifactId>
+                <artifactId>z-llm-bot-core</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.github.yuku123</groupId>
-                <artifactId>z-bot-desktop-packager</artifactId>
+                <artifactId>z-llm-bot-desktop-packager</artifactId>
                 <version>${project.version}</version>
                 <type>pom</type>
             </dependency>
@@ -173,7 +173,7 @@
             -->
 
             <!--
-                z-bot 用 kernel 全套 (11 核心包), 因为本地 agent 是"完整 z 体系成员",
+                z-llm-bot 用 kernel 全套 (11 核心包), 因为本地 agent 是"完整 z 体系成员",
                 直接持有 kernel SPI + 默认实现, 不走 z-agent 平台中转.
                 这 12 条是按坐标写的**直接**条目：模块侧这 12 支依赖不写 <version>，删掉条目就静默
                 降回 fleet 的 0.1.1；只留属性名（键在、条目不在）同样顶不住。
@@ -319,11 +319,10 @@
                     <updatePomFile>true</updatePomFile>
                     <!-- 改 oss：z-boot-parent 那条 flatten 声明是 <inherited>false</inherited>，不下发，
                          本仓必须自己 flatten，否则发布件带着 org parent。判形状按本仓中央上那一版：
-                         z-bot-0.1.0.pom 的 <parent> 计数是 0（自包含），而 resolveCiFriendliesOnly 在
+                         改名前的旧坐标 `0.1.0` pom 的 <parent> 计数是 0（自包含），而 resolveCiFriendliesOnly 在
                          换 parent 之后会把 z-boot-parent:1.2.4 原样发出去，也不会解析本仓 DM 里新增的
                          ${project.version}（消费方按它自己的版本去解析，z-boot 那侧实测 404）。oss 两者
-                         都落字面量，叶子件（中央上 z-bot-core-0.1.0.pom 带
-                         <parent>z-bot:0.1.0</parent>）一并变自包含。
+                         都落字面量，叶子件（改名前的旧坐标 `0.1.0` 带旧父件 <parent>）一并变自包含。
                          常开、不挂 central profile：不带 -P central 的 install 也得入库自包含 pom。 -->
                     <flattenMode>oss</flattenMode>
                 </configuration>

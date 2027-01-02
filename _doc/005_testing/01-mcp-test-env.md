@@ -1,13 +1,13 @@
-# z-bot MCP 集成测试：环境依赖与正确版本
+# z-llm-bot MCP 集成测试：环境依赖与正确版本
 
 ## 结论
 
-z-bot 的 9 个 MCP 测试失败**不是代码缺陷**，是本机缺 Python 官方 MCP SDK。
+z-llm-bot 的 9 个 MCP 测试失败**不是代码缺陷**，是本机缺 Python 官方 MCP SDK。
 补上 SDK 后 9/9 全绿（0.06s 的秒失败 → 真实跑 6~18s）。
 
 ## 复现与定位
 
-    mvn -o -pl z-bot-core test -Dtest='McpParentWatchdogTest,McpRealStdioServerTest'
+    mvn -o -pl z-llm-bot-core test -Dtest='McpParentWatchdogTest,McpRealStdioServerTest'
 
 失败信息统一是：
 

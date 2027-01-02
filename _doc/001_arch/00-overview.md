@@ -2,7 +2,7 @@
 
 ## 1. 项目简介
 
-z-llm-bot 是 z-opc-foundation 的**Agent 桌面端**（Claude Code / hermes-agent 同型）：Tauri 2 桌面壳 `z-bot-desk` + 本地 agent 引擎 `z-bot-core` —— 在自己这台机器上跑一个能长期干活的 agent，提供终端 CLI（交互式 repl 与一次性提问）、HTTP/SSE + 内置 web 控制台、常驻多通道 gateway（HTTP / webhook / 飞书 / 钉钉），带工具沙箱、SQLite 会话库、技能装载与 MCP / ACP 接入，runtime 依赖 `z-agent-kernel`。Maven 坐标与 CLI 仍沿用 `z-bot`。
+z-llm-bot 是 z-opc-foundation 的**Agent 桌面端**（Claude Code / hermes-agent 同型）：Tauri 2 桌面壳 `z-llm-bot-desk` + 本地 agent 引擎 `z-llm-bot-core` —— 在自己这台机器上跑一个能长期干活的 agent，提供终端 CLI（交互式 repl 与一次性提问）、HTTP/SSE + 内置 web 控制台、常驻多通道 gateway（HTTP / webhook / 飞书 / 钉钉），带工具沙箱、SQLite 会话库、技能装载与 MCP / ACP 接入，runtime 依赖 `z-agent-kernel`。Maven 坐标与 CLI 已统一为 `z-llm-bot`。
 
 它解决的是"模型与 key 归我自己的 profile，会话与台账落在本地 `state.db`，命令在沙箱里执行并走审批闸门"。对外它说四种面：**终端**、**HTTP/SSE**、**MCP**（既能当 client，也能 `mcp serve` 反过来把自己当只读 server）、**ACP**（IDE 走 stdio 接入）。
 
@@ -15,9 +15,9 @@ z-llm-bot 是 z-opc-foundation 的**Agent 桌面端**（Claude Code / hermes-age
 ```
 z-llm-bot/
 ├── pom.xml                       # 聚合 POM：z-boot-parent:1.2.4 + <revision>0.2.1</revision> + 12 条 kernel 直接 DM
-├── z-bot-core/                   # 唯一有代码的模块（jar / shade 件，mainClass=com.zifang.z.bot.ZBot）
-│   └── src/main/java/com/zifang/z/bot/
-│       ├── ZBot.java             # picocli 根命令，10 支顶层子命令
+├── z-llm-bot-core/                   # 唯一有代码的模块（jar / shade 件，mainClass=com.zifang.z.llm.bot.ZLlmBot）
+│   └── src/main/java/com/zifang/z/llm/bot/
+│       ├── ZLlmBot.java             # picocli 根命令，10 支顶层子命令
 │       ├── acp/                  # ACP agent 面：stdio JSON-RPC、审批桥、流发布
 │       ├── agent/                # BotAgent（ReAct 循环）、预算台账、中断作用域
 │       ├── center/               # BotCenterClient（认证中心接入）
@@ -37,12 +37,12 @@ z-llm-bot/
 │       ├── store/                # StateStore / SchemaMigrations / SqliteTx / DbRecovery
 │       ├── tool/                 # BuiltinTools / Sandbox / ExecGuard / ApprovalService / env/
 │       └── ui/                   # 终端 UI（JLine 与 raw 两条输入实现）
-├── z-bot-core/src/main/resources/
+├── z-llm-bot-core/src/main/resources/
 │   ├── web/index.html                                   # 内置控制台（打进 jar 的单文件页面）
-│   └── com/zifang/z/bot/channel/channels.builtin.properties  # 通道注册表缺省档
-├── z-bot-desk/                  # Tauri 2 桌面壳（React + Vite + Rust，build-dmg.sh 打 .dmg）
-├── z-bot-desktop-packager/      # 只有 pom.xml（jpackage 配置，无 src）—— .dmg / .exe / .deb
-├── _frontend/                   # 两套前端工程：z-bot-suit（壳）+ z-bot-component（页面）
+│   └── com/zifang/z/llm/bot/channel/channels.builtin.properties  # 通道注册表缺省档
+├── z-llm-bot-desk/                  # Tauri 2 桌面壳（React + Vite + Rust，build-dmg.sh 打 .dmg）
+├── z-llm-bot-desktop-packager/      # 只有 pom.xml（jpackage 配置，无 src）—— .dmg / .exe / .deb
+├── _frontend/                   # 两套前端工程：z-llm-bot-suit（壳）+ z-llm-bot-component（页面）
 └── _doc/                        # 001_arch（roadmap）+ 005_testing（验收证据），共 157 个文件
 ```
 
@@ -50,7 +50,7 @@ z-llm-bot/
 
 ### 3.1 命令面：10 支顶层子命令
 
-`ZBot.java` 的 `subcommands` 逐个列出：`chat`、`repl`（别名 `interactive`）、`serve`、`gateway`、`status`、`sessions`、`send`、`pair`、`mcp`、`acp`。`--help` / `--version` 由 picocli 的 `mixinStandardHelpOptions` 提供，`--version` 打的是 `z-bot 0.2.1`（取自 `BuildInfo.CLI_VERSION`，与 `<revision>` 的绑定由 `BuildInfoDriftTest` 钉住）。`sessions` 还有二级动词：`list` / `search` / `export`（JSONL）/ `stats` / `prune` / `version` / `lineage` / `end` / `archive`。
+`ZLlmBot.java` 的 `subcommands` 逐个列出：`chat`、`repl`（别名 `interactive`）、`serve`、`gateway`、`status`、`sessions`、`send`、`pair`、`mcp`、`acp`。`--help` / `--version` 由 picocli 的 `mixinStandardHelpOptions` 提供，`--version` 打的是 `z-llm-bot 0.2.1`（取自 `BuildInfo.CLI_VERSION`，与 `<revision>` 的绑定由 `BuildInfoDriftTest` 钉住）。`sessions` 还有二级动词：`list` / `search` / `export`（JSONL）/ `stats` / `prune` / `version` / `lineage` / `end` / `archive`。
 
 ### 3.2 HTTP / SSE 与内置控制台
 
@@ -77,7 +77,7 @@ z-llm-bot/
 
 ### 3.5 工具与沙箱
 
-`tool/BuiltinTools.java` 内建 **14 支**：`echo`、`message`、`time`、`counter`、`health`、`sysinfo`、`read_file`、`write_file`、`search`、`exec`、`mvn_build`、`curl_test`、`memory`、`cronjob`，另有 `delegate_task`。沙箱根缺省 `<profile>/workspace`，由 `Sandbox` / `ExecGuard` / `ApprovalService` / `Toolkit` / `Toolsets` 把关。执行后端是 SPI：`tool/env/LocalExecEnvironment.java`、`SshExecEnvironment`、`DockerEngineClient`、`ProcessTree`，`exec.env.*` 一族配置键可切换，`ZBOT_EXEC_ENV_BACKEND` / `DOCKER_HOST` 可覆盖。
+`tool/BuiltinTools.java` 内建 **14 支**：`echo`、`message`、`time`、`counter`、`health`、`sysinfo`、`read_file`、`write_file`、`search`、`exec`、`mvn_build`、`curl_test`、`memory`、`cronjob`，另有 `delegate_task`。沙箱根缺省 `<profile>/workspace`，由 `Sandbox` / `ExecGuard` / `ApprovalService` / `Toolkit` / `Toolsets` 把关。执行后端是 SPI：`tool/env/LocalExecEnvironment.java`、`SshExecEnvironment`、`DockerEngineClient`、`ProcessTree`，`exec.env.*` 一族配置键可切换，`ZLLM_BOT_EXEC_ENV_BACKEND` / `DOCKER_HOST` 可覆盖。
 
 ### 3.6 其余能力面
 
@@ -86,7 +86,7 @@ z-llm-bot/
 - **上下文压缩** —— `context/CompressorEngine.java` / `CompressionGate` / `CompressionLedger`：超窗按 `contextWindow` 触发，台账落库。
 - **记忆与身份** —— `memory/MemoryStore.java` / `MemoryWriteGate` / `MemoryDriftGuard` / `MemoryTools`：`<profile>/memories/*.md`（`SOUL.md` / `MEMORY.md`），写入门禁 + 漂移守卫。
 - **技能体系** —— `skill/SkillLoader.java` / `Frontmatter` / `SkillCommands` / `SkillGuard` / `SkillSync`：frontmatter 解析、技能映射斜杠命令、按 `origin_hash` 从认证中心 sync。
-- **MCP（双向）** —— `mcp/McpClientFactory.java` / `StreamableHttpMcpTransport` / `ZBotStdioMcpTransport` / `ZBotMcpServe` / `SecretRedaction`：client 两种 transport（`stdio` / `http`），未知值直接抛不静默降级；`z-bot mcp serve` 反向把 z-bot 当只读 MCP server；出站文本脱敏。
+- **MCP（双向）** —— `mcp/McpClientFactory.java` / `StreamableHttpMcpTransport` / `ZLlmBotStdioMcpTransport` / `ZLlmBotMcpServe` / `SecretRedaction`：client 两种 transport（`stdio` / `http`），未知值直接抛不静默降级；`z-llm-bot mcp serve` 反向把 z-llm-bot 当只读 MCP server；出站文本脱敏。
 - **ACP（IDE 面）** —— `acp/AcpAgentServer.java` / `StdioAcpTransport` / `AcpApprovalBridge` / `AcpStreamPublisher`：stdio JSON-RPC，`available_commands_update` 帧从命令单源派生。
 - **定时任务** —— `cron/CronScheduler.java` / `CronTools` / `ChannelCronDelivery` / `LocalCronDelivery`：`cronjob` 工具 + `<profile>/cron`，投递可指到 outbound 通道。
 - **LLM 韧性** —— `llm/LlmRouter.java` / `KeyPoolLlmProvider` / `ResilientLlmProvider` / `JitteredBackoff` / `StreamStaleWatchdog` / `ModelCatalogCache` / `ModelUsage`：多 key 凭据池、429/超时重试、fallback 链、流式陈旧看门狗、模型目录缓存 `<profile>/models-cache.json`。
@@ -95,7 +95,7 @@ z-llm-bot/
 
 ### 3.7 profile 与数据根
 
-根目录解析优先级 `-Dzbot.home` > 环境变量 `ZBOT_HOME` > `~/.zbot`（唯一实现是 `BotConfig.defaultConfigDir()`，`--config-dir <目录>` 是同一件事的显式写法）。一个填满的 profile 目录含 8 项：`config.properties`、`state.db`、`sessions/`、`memories/`、`cron/`、`workspace/`、`models-cache.json`、`.stty.bak`；按用法还会长出 `skills/`、`delegate/summaries/`、`channels.properties`、`pairing.json`。**代码与数据分离：profile 目录里只放数据与用户配置，仓库里不放。**
+根目录解析优先级 `-Dzllm.bot.home` > 环境变量 `ZLLM_BOT_HOME` > `~/.z-llm-bot`（唯一实现是 `BotConfig.defaultConfigDir()`，`--config-dir <目录>` 是同一件事的显式写法）。一个填满的 profile 目录含 8 项：`config.properties`、`state.db`、`sessions/`、`memories/`、`cron/`、`workspace/`、`models-cache.json`、`.stty.bak`；按用法还会长出 `skills/`、`delegate/summaries/`、`channels.properties`、`pairing.json`。**代码与数据分离：profile 目录里只放数据与用户配置，仓库里不放。**
 
 ## 4. 对外集成 / 上下游
 
@@ -116,12 +116,12 @@ z-llm-bot/
 
 **对宿主应用：无 starter 边界。** 仓内没有 `Dockerfile`、`docker-compose*.yml`、`deploy/`、`k8s/`、`Makefile`（README 以 `find . -maxdepth 2` 实测无命中），也没有前端构建产物进仓 —— 控制台是打进 jar 的单文件 `web/index.html`。
 
-**进程形态约束（并机时的硬约束）：** `ZBot.main()` 走 picocli 后 `System.exit(...)`，进程退出权在 z-bot 手里；shade 在 `package` 阶段执行、`createDependencyReducedPom=false`、**不做 relocation**，所以中央在架的 jar 本身就是 uber jar；本仓刻意把 jackson 整族钉在 2.13.5（地板是 2.18.6）。⇒ 并机方案只能按「一个 z-bot = 一个独立进程 + 一个独立 profile 数据根」来排。
+**进程形态约束（并机时的硬约束）：** `ZLlmBot.main()` 走 picocli 后 `System.exit(...)`，进程退出权在 z-llm-bot 手里；shade 在 `package` 阶段执行、`createDependencyReducedPom=false`、**不做 relocation**，所以中央在架的 jar 本身就是 uber jar；本仓刻意把 jackson 整族钉在 2.13.5（地板是 2.18.6）。⇒ 并机方案只能按「一个 z-llm-bot = 一个独立进程 + 一个独立 profile 数据根」来排。
 
 ## 5. 技术特点
 
-1. **刻意零 Spring 依赖**：主源码 `org.springframework` 命中 0 处，HTTP 面自己 `new HttpServer`。这不是偷懒而是并机约束的直接后果 —— Spring 装配会把「可嵌入」读成「可嵌入」，而 z-bot 的进程退出权、tty 接管与 uber jar 形状都不允许它进别人的 JVM。
-2. **uber jar 且不 relocation**：`z-boot-parent` 的 flatten 是 `oss`，shade 把 kotlin / jackson / jline / okhttp / picocli / sqlite 全部打进 `z-bot-core.jar`，自家 `com/zifang/` 只是一小部分条目。收益是 `java -jar` 就能跑，代价是同一批类在宿主 JVM 里会有两份定义。
+1. **刻意零 Spring 依赖**：主源码 `org.springframework` 命中 0 处，HTTP 面自己 `new HttpServer`。这不是偷懒而是并机约束的直接后果 —— Spring 装配会把「可嵌入」读成「可嵌入」，而 z-llm-bot 的进程退出权、tty 接管与 uber jar 形状都不允许它进别人的 JVM。
+2. **uber jar 且不 relocation**：`z-boot-parent` 的 flatten 是 `oss`，shade 把 kotlin / jackson / jline / okhttp / picocli / sqlite 全部打进 `z-llm-bot-core.jar`，自家 `com/zifang/` 只是一小部分条目。收益是 `java -jar` 就能跑，代价是同一批类在宿主 JVM 里会有两份定义。
 3. **路由台账是生成物且被测试锁住**：`ROUTES.tsv` 由 `HttpChannel.routes()` 渲染，测试断言它与代码同源；26 行 / 23 路径的分子分母都写在文件头注释里，不靠人记。
 4. **版本零漂移靠"按坐标钉死"而非改地板**：jackson 3 件（2.13.5）、kernel 12 件（0.2.1）、jline、picocli、sqlite 全部走直接 DM，因为父链 / fleet 管不到这些坐标或版本口径与地板冲突。
 5. **命令面单一真源**：`slash/CommandCatalog` 是命令定义的唯一来源，ACP 的 `available_commands_update` 帧与 `/api/commands` 都从它派生，不存在第二份命令名单。
@@ -131,11 +131,11 @@ z-llm-bot/
 
 ## 6. 目录结构
 
-本仓只有**一个** Java 包根 `com.zifang.z.bot`，主源码 **145 个 `.java` / 42,479 行**，测试 **130 个 `.java` / 38,360 行**（`find` 实测）。20 个子包按职责分：
+本仓只有**一个** Java 包根 `com.zifang.z.llm.bot`，主源码 **145 个 `.java` / 42,479 行**，测试 **130 个 `.java` / 38,360 行**（`find` 实测）。20 个子包按职责分：
 
 ```
-z-bot-core/src/main/java/com/zifang/z/bot/
-├── ZBot.java              # picocli 根命令（10 支顶层子命令）
+z-llm-bot-core/src/main/java/com/zifang/z/llm/bot/
+├── ZLlmBot.java              # picocli 根命令（10 支顶层子命令）
 ├── agent/      (7)       # ReAct 循环、预算台账、中断作用域
 ├── channel/    (21)      # Channel SPI、Gateway、Supervisor、租约、送达台账、四个内置通道
 ├── cli/        (11)      # 10 支子命令 + AgentOptions mixin
@@ -159,4 +159,4 @@ z-bot-core/src/main/java/com/zifang/z/bot/
 
 `_doc/` 侧两个桶：`001_arch/`（本文 + `07-roadmap.md`，1,405 行的 v2 能力矩阵与逐期实测账）与 `005_testing/`（`01-mcp-test-env.md` + `acceptance/` 26 个期目录，共 156 个文件）。
 
-`_frontend/` 侧两套 Vite 工程：`z-bot-suit`（壳：`App.jsx` / `main.jsx`）与 `z-bot-component`（页面：`Console.jsx` / `HomePage.jsx` / `LoginPage.jsx` + `services/api.js` + `pages-manifest.jsx`）。
+`_frontend/` 侧两套 Vite 工程：`z-llm-bot-suit`（壳：`App.jsx` / `main.jsx`）与 `z-llm-bot-component`（页面：`Console.jsx` / `HomePage.jsx` / `LoginPage.jsx` + `services/api.js` + `pages-manifest.jsx`）。

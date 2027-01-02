@@ -1,8 +1,8 @@
 # z-llm-bot
 
-> Agent 桌面端（Claude Code / hermes-agent 同型）：Tauri 2 桌面壳 `z-bot-desk` + 本地 agent 引擎 `z-bot-core`
+> Agent 桌面端（Claude Code / hermes-agent 同型）：Tauri 2 桌面壳 `z-llm-bot-desk` + 本地 agent 引擎 `z-llm-bot-core`
 > （终端 CLI（repl 与一次性提问）+ HTTP/SSE web 控制台 + 常驻多通道 gateway（HTTP / webhook / 飞书 / 钉钉）），
-> 带工具沙箱、SQLite 会话库、技能与 MCP/ACP 接入，runtime 走 `z-agent-kernel`。Maven 坐标与 CLI 仍沿用 `z-bot`。
+> 带工具沙箱、SQLite 会话库、技能与 MCP/ACP 接入，runtime 走 `z-agent-kernel`。Maven 坐标与 CLI 已统一为 `z-llm-bot`。
 
 它解决的是"我这台机器上有一个能长期干活的 agent"：模型/key 归你自己的 profile，会话与台账落在本地
 `state.db`，命令在沙箱里执行并走审批闸门；对外它说四种面 —— 终端、HTTP/SSE（含内置 web 控制台）、
@@ -18,15 +18,15 @@ MCP（既是 client 也能 `mcp serve` 反当 server）、ACP（IDE 走 stdio �
 
 | 项 | 值 | 怎么自己验一遍 |
 |---|---|---|
-| 仓库 | `z-llm-bot`（Agent 桌面端；`z-bot-desk` 是 Tauri 2 桌面壳，`z-bot-core` 是本地 agent 引擎；Maven 坐标与 CLI 仍沿用 `z-bot`） | `ls -d */` |
-| Maven 坐标 | `io.github.yuku123:z-bot`（聚合 `pom`）/ `:z-bot-core`（`jar`，shade 件）/ `:z-bot-desktop-packager`（`pom`） | `grep -n '<artifactId>\|<packaging>' pom.xml */pom.xml` |
-| 当前源码版本 | `0.2.1`（根 POM `<revision>`，唯一真源；CI-friendly versions + `flatten-maven-plugin` 1.7.2 `flattenMode=oss`。源码侧的自报版本面值集中在 `z-bot-core/src/main/java/com/zifang/z/bot/BuildInfo.java` 的 `REVISION` 一格，其余各处一律从它派生；两处没对齐由 `BuildInfoDriftTest` 判红，三支具名变异验过牙） | `grep -n '<revision>' pom.xml` |
+| 仓库 | `z-llm-bot`（Agent 桌面端；`z-llm-bot-desk` 是 Tauri 2 桌面壳，`z-llm-bot-core` 是本地 agent 引擎；Maven 坐标与 CLI 已统一为 `z-llm-bot`） | `ls -d */` |
+| Maven 坐标 | `io.github.yuku123:z-llm-bot`（聚合 `pom`）/ `:z-llm-bot-core`（`jar`，shade 件）/ `:z-llm-bot-desktop-packager`（`pom`） | `grep -n '<artifactId>\|<packaging>' pom.xml */pom.xml` |
+| 当前源码版本 | `0.2.1`（根 POM `<revision>`，唯一真源；CI-friendly versions + `flatten-maven-plugin` 1.7.2 `flattenMode=oss`。源码侧的自报版本面值集中在 `z-llm-bot-core/src/main/java/com/zifang/z/llm/bot/BuildInfo.java` 的 `REVISION` 一格，其余各处一律从它派生；两处没对齐由 `BuildInfoDriftTest` 判红，三支具名变异验过牙） | `grep -n '<revision>' pom.xml` |
 | 父项目 | `io.github.yuku123:z-boot-parent:1.2.6`（`<relativePath/>` 留空，parent 在 repo1 不在磁盘；第三方地板与兄弟仓权威表均已并入 parent 自身） | `grep -n -A4 '<parent>' pom.xml` |
-| Central 实测状态 | **对外可见的仍是 `0.2.0`**：`z-bot:0.2.0.pom` / `z-bot-core:0.2.0.pom` / `z-bot-core:0.2.0.jar` / `:sources.jar` / `:javadoc.jar` / `z-bot-desktop-packager:0.2.0.pom` 均 200（6/6）；三个坐标的 `maven-metadata.xml` 的 `latest`/`release` 都是 `0.2.0`，`versions` 各为 `[0.1.0, 0.2.0]`，`lastUpdated` = `20260929022811`（z-bot-core）/`20260929022812`（另两坐标）。`0.1.0` 同样在架；没有 `0.3.0`。**`0.2.1` 已抬号但还没 deploy**（2026-10-01 19:4x 现读：3 个 reactor 坐标下的 `z-bot-0.2.1.pom` / `z-bot-core-0.2.1.pom` / `z-bot-core-0.2.1.jar` / `z-bot-desktop-packager-0.2.1.pom` 全 404 ⇒ 0/4，同一次运行里 `0.2.0` 侧读到 6/6=200 作阳性对照） | `curl -s https://repo1.maven.org/maven2/io/github/yuku123/z-bot-core/maven-metadata.xml` |
+| Central 实测状态 | **改名后新坐标尚未发布**：`io.github.yuku123:z-llm-bot*` 在 Maven Central 无历史版本（不保留旧坐标兼容）；中央上已有的 `0.2.0` 属于更名前的旧坐标，不作为本仓当前发布依据。 | `curl -s https://repo1.maven.org/maven2/io/github/yuku123/z-llm-bot-core/maven-metadata.xml` |
 | 内核 pin | `z-agent-kernel.version=0.2.1`（本仓按坐标写 12 条直接 DM 顶住 fleet 的 0.1.1；repo1 实测 12 件 `0.2.1` 全部 200 ⇒ 已可解析） | `grep -n 'z-agent-kernel.version' pom.xml` |
-| 默认端口 | http 控制台 `8080` · webhook `8090` · 飞书 `9101` · 钉钉 `9102`；**缺省只绑 `127.0.0.1`** | `cat z-bot-core/src/main/resources/com/zifang/z/bot/channel/channels.builtin.properties` |
+| 默认端口 | http 控制台 `8080` · webhook `8090` · 飞书 `9101` · 钉钉 `9102`；**缺省只绑 `127.0.0.1`** | `cat z-llm-bot-core/src/main/resources/com/zifang/z/llm/bot/channel/channels.builtin.properties` |
 | 运行口径 | Java 17（`maven.compiler.source/target=17` 由 `z-boot-parent:1.2.6` 下发，本仓不重抄）· **不引 Spring** | `curl -s https://repo1.maven.org/maven2/io/github/yuku123/z-boot-parent/1.0.21/z-boot-parent-1.0.21.pom \| grep maven.compiler` |
-| 模块 | Maven reactor 2 支：`z-bot-core`（引擎全部代码与测试）、`z-bot-desktop-packager`（jpackage 配置，无 `src`）；另有 `z-bot-desk`（Tauri 2 桌面壳）与 `_frontend`（网页前端 Vite 工程） | `grep -n '<module>' pom.xml` |
+| 模块 | Maven reactor 2 支：`z-llm-bot-core`（引擎全部代码与测试）、`z-llm-bot-desktop-packager`（jpackage 配置，无 `src`）；另有 `z-llm-bot-desk`（Tauri 2 桌面壳）与 `_frontend`（网页前端 Vite 工程） | `grep -n '<module>' pom.xml` |
 | 最近更新 | 2026-09-30 | — |
 
 ---
@@ -37,18 +37,18 @@ MCP（既是 client 也能 `mcp serve` 反当 server）、ACP（IDE 走 stdio �
 |---|---|---|
 | ReAct 循环与预算 | `agent/BotAgent.java`、`agent/BudgetLedger.java` | 迭代/令牌预算、`/steer` 中途改写、中断收口 |
 | 终端 TUI | `ui/TerminalUI.java`、`ui/LineEditor.java`（JLine）、`ui/RawTerminalReader.java`、`ui/MarkdownRenderer.java`、`ui/PasteFolder.java` | ↑↓ 翻历史、Tab 补全、raw 模式与 `stty` 还原 |
-| 一次性提问 / 脚本化 | `cli/ChatCommand.java`、`cli/SendCommand.java` | `z-bot "…"` 等价 `chat`；`send` 把消息外发给某个 channel |
+| 一次性提问 / 脚本化 | `cli/ChatCommand.java`、`cli/SendCommand.java` | `z-llm-bot "…"` 等价 `chat`；`send` 把消息外发给某个 channel |
 | HTTP / SSE 与 web 控制台 | `channel/HttpChannel.java` + `src/main/resources/web/index.html` | 34 行路由台账见下文；`POST /bot/chat/stream` 每个 ReAct 步骤一帧 |
 | 常驻多通道 gateway | `channel/Gateway.java`、`Supervisor`、`TurnLease`、`DeliveryLedger`、`DeadTargets`、`PairingService` | 租约 + 送达台账 + 投递目标失效兜底；`--pairing` 起配对码授权 |
 | IM 通道 | `channel/FeishuChannel.java`、`DingTalkChannel.java`、`WebhookChannel.java`、`HttpConsoleChannel.java` | 四种内置 kind；IM 通道**缺省 `enabled=false`**，凭据不随包发 |
 | 会话库 | `store/StateStore.java`、`store/SchemaMigrations.java`、`session/SessionManager.java` | SQLite（WAL）；`requiredTables()` 8 张必检表：`sessions`/`messages`/`session_model_usage`/`async_delegations`/schema_version/state_meta/compression_locks/gateway_routing；`sessions search` 走 FTS5，不可用则降级 LIKE |
 | 工具与沙箱 | `tool/BuiltinTools.java`、`Sandbox`、`ExecGuard`、`ApprovalService`、`Toolkit`、`Toolsets` | 内建 14 支：`echo` `message` `time` `counter` `health` `sysinfo` `read_file` `write_file` `search` `exec` `mvn_build` `curl_test` `memory` `cronjob`（+`delegate_task`）；沙箱根缺省 `<profile>/workspace` |
-| 执行后端 SPI | `tool/env/LocalExecEnvironment.java`、`SshExecEnvironment`、`DockerEngineClient`、`ProcessTree` | `exec.env.*` 一族键；`ZBOT_EXEC_ENV_BACKEND` / `DOCKER_HOST` 可覆盖；JDK 8 下进程树走 `ps -eo pid=,ppid=` 快照（`5985a10`） |
+| 执行后端 SPI | `tool/env/LocalExecEnvironment.java`、`SshExecEnvironment`、`DockerEngineClient`、`ProcessTree` | `exec.env.*` 一族键；`ZLLM_BOT_EXEC_ENV_BACKEND` / `DOCKER_HOST` 可覆盖；JDK 8 下进程树走 `ps -eo pid=,ppid=` 快照（`5985a10`） |
 | 子代理委托 | `delegate/DelegateManager.java`、`SummaryBudget`、`DelegationLedger` | 深度/宽度/摘要裁切三个缺省见「配置」节；子代理撞审批闸门当场 `[auto-denied]` |
 | 上下文压缩 | `context/CompressorEngine.java`、`CompressionGate`、`CompressionLedger` | 超窗按 `contextWindow` 触发，压缩台账落库 |
 | 记忆与身份 | `memory/MemoryStore.java`、`MemoryWriteGate`、`MemoryDriftGuard`、`MemoryTools` | `<profile>/memories/*.md`（`SOUL.md` / `MEMORY.md`）；写入门禁 + 漂移守卫 |
 | 技能体系 | `skill/SkillLoader.java`、`Frontmatter`、`SkillCommands`、`SkillGuard`、`SkillSync` | frontmatter 解析、技能→斜杠命令、从认证中心 sync（`origin_hash`） |
-| MCP（双向） | `mcp/McpClientFactory.java`、`StreamableHttpMcpTransport`、`ZBotStdioMcpTransport`、`ZBotMcpServe`、`SecretRedaction` | client 两种 transport：`stdio` 与 `http`（StreamableHTTP/SSE），未知值直接抛不静默降级；`z-bot mcp serve` 反向把 z-bot 当只读 MCP server；出站文本脱敏 |
+| MCP（双向） | `mcp/McpClientFactory.java`、`StreamableHttpMcpTransport`、`ZLlmBotStdioMcpTransport`、`ZLlmBotMcpServe`、`SecretRedaction` | client 两种 transport：`stdio` 与 `http`（StreamableHTTP/SSE），未知值直接抛不静默降级；`z-llm-bot mcp serve` 反向把 z-llm-bot 当只读 MCP server；出站文本脱敏 |
 | ACP（IDE 面） | `acp/AcpAgentServer.java`、`StdioAcpTransport`、`AcpApprovalBridge`、`AcpStreamPublisher` | stdio JSON-RPC；`available_commands_update` 帧从命令单源派生 |
 | 定时任务 | `cron/CronScheduler.java`、`CronTools`、`ChannelCronDelivery`、`LocalCronDelivery` | `cronjob` 工具 + `<profile>/cron`，投递可指到 outbound 通道 |
 | LLM 韧性 | `llm/LlmRouter.java`、`KeyPoolLlmProvider`、`ResilientLlmProvider`、`JitteredBackoff`、`StreamStaleWatchdog`、`ModelCatalogCache`、`ModelUsage` | 多 key 凭据池、429/超时重试、fallback 链、流式陈旧看门狗、模型目录缓存 `<profile>/models-cache.json` |
@@ -59,29 +59,29 @@ MCP（既是 client 也能 `mcp serve` 反当 server）、ACP（IDE 走 stdio �
 
 ## 🧱 进程形态：它不能塞进别人的 JVM（2026-09 中间件并机时撞到的约束）
 
-组织要把中间件收到一台机器/一个进程里时，z-bot 这一格**不能按 starter 嵌进宿主应用**，四条实测依据：
+组织要把中间件收到一台机器/一个进程里时，z-llm-bot 这一格**不能按 starter 嵌进宿主应用**，四条实测依据：
 
-1. **入口是 CLI 而不是装配**：`ZBot.main()` 走 picocli 后 `System.exit(...)`
-   （`z-bot-core/src/main/java/com/zifang/z/bot/ZBot.java`）—— 进程退出权在 z-bot 手里，
+1. **入口是 CLI 而不是装配**：`ZLlmBot.main()` 走 picocli 后 `System.exit(...)`
+   （`z-llm-bot-core/src/main/java/com/zifang/z/llm/bot/ZLlmBot.java`）—— 进程退出权在 z-llm-bot 手里，
    当库嵌进去等于把 `System.exit` 交给一个依赖；`repl` 还要接管 tty（raw 模式 + `stty` 备份还原）。
 2. **中央在架的那个 jar 就是 uber jar**：shade 在 `package` 阶段执行、`createDependencyReducedPom=false`、
-   **不做 relocation**。实测 `target/z-bot-core.jar` = 20,594,265 B / 4,509 条目，而未 shade 的
-   `target/original-z-bot-core.jar` 只有 1,004,488 B；包内自带副本
+   **不做 relocation**。实测 `target/z-llm-bot-core.jar` = 20,594,265 B / 4,509 条目，而未 shade 的
+   `target/original-z-llm-bot-core.jar` 只有 1,004,488 B；包内自带副本
    `kotlin/` 1,263、`com/fasterxml/` 942、`org/jline/` 503、`okhttp3/` 346、`picocli/` 228、
    `org/sqlite/` 176、`okio/` 116、`org/slf4j/` 49 —— 自家代码 `com/zifang/` 只占 591 条目。
-   repo1 上的 `z-bot-core-0.2.0.jar` 是 20,591,303 B，同一个形状。请进宿主 JVM 就是同批类两份定义，
+   更名前发布在 repo1 的旧坐标 `0.2.0` jar 是 20,591,303 B，同一个形状。请进宿主 JVM 就是同批类两份定义，
    谁先加载取决于 classpath 顺序。
 3. **版本口径与宿主不同**：本仓刻意把 jackson 整族钉在 `2.13.5`（三条按坐标写的 DM 条目），
    而 `z-boot-parent` 自带地板的 `jackson.version` 是 `2.18.6`（repo1 实测）。
-4. **它没有 Spring 接入点**：`z-bot-core/src/main/resources` 只有 `web/index.html` 与
+4. **它没有 Spring 接入点**：`z-llm-bot-core/src/main/resources` 只有 `web/index.html` 与
    `channel/channels.builtin.properties`，**没有** `META-INF/spring.factories` / `AutoConfiguration.imports`；
-   主源码里 `org.springframework` 命中 0 处（`grep -rl "org.springframework" z-bot-core/src/main/java | wc -l` ⇒ 0）。
+   主源码里 `org.springframework` 命中 0 处（`grep -rl "org.springframework" z-llm-bot-core/src/main/java | wc -l` ⇒ 0）。
    HTTP 面自己 `new HttpServer` 并占端口（8080/8090/9101/9102），持久化是本地文件库 `state.db`。
 
-⇒ 并机方案只能按"**一个 z-bot = 一个独立进程 + 一个独立 profile 数据根**"来排：
-`java -jar z-bot-core.jar gateway`，宿主侧要接它只能走它对外说的那两面（HTTP/SSE，或 MCP/ACP over stdio）。
-另外 `z-boot-parent` 的 `<z-bot.version>` 那格（现读 `0.2.1`）与本仓同格，**已不再滞后**
-（2026-10-01 19:1x 那次现读是旧形状：parent 1.0.21 import `z-boot-fleet:1.0.1`、其中 `z-bot.version=0.2.0`，
+⇒ 并机方案只能按"**一个 z-llm-bot = 一个独立进程 + 一个独立 profile 数据根**"来排：
+`java -jar z-llm-bot-core.jar gateway`，宿主侧要接它只能走它对外说的那两面（HTTP/SSE，或 MCP/ACP over stdio）。
+另外 `z-boot-parent` 里本仓的版本属性（现读 `0.2.1`）与本仓同格，**已不再滞后**
+（2026-10-01 19:1x 那次现读是旧形状：parent 1.0.21 import `z-boot-fleet:1.0.1`、其中本仓版本属性为 `0.2.0`，
 而本仓已抬到 `0.2.1` ⇒ 当时对外发布后仍滞后一格；该形状随 2026-10-08 火车制拓扑退役）。
 
 ---
@@ -92,11 +92,11 @@ MCP（既是 client 也能 `mcp serve` 反当 server）、ACP（IDE 走 stdio �
 z-llm-bot/
 ├── pom.xml                        # 聚合 POM：z-boot-parent:1.2.6 + <revision>0.2.1</revision> + 12 条 kernel 直接 DM
 ├── LICENSE                        # MIT
-├── z-bot-core/                    # 本地 agent 引擎（jar / shade）
-│   ├── pom.xml                    # finalName=z-bot-core，shade 3.6.0，mainClass=com.zifang.z.bot.ZBot
+├── z-llm-bot-core/                    # 本地 agent 引擎（jar / shade）
+│   ├── pom.xml                    # finalName=z-llm-bot-core，shade 3.6.0，mainClass=com.zifang.z.llm.bot.ZLlmBot
 │   └── src/
-│       ├── main/java/com/zifang/z/bot/
-│       │   ├── ZBot.java          # picocli 根命令（10 支顶层子命令）
+│       ├── main/java/com/zifang/z/llm/bot/
+│       │   ├── ZLlmBot.java          # picocli 根命令（10 支顶层子命令）
 │       │   ├── acp/               # ACP agent 面（stdio JSON-RPC、审批桥、流发布）
 │       │   ├── agent/             # BotAgent（ReAct 循环）、预算台账、中断作用域
 │       │   ├── center/            # BotCenterClient（认证中心接入）
@@ -118,19 +118,19 @@ z-llm-bot/
 │       │   └── ui/                # 终端 UI（JLine 与 raw 两条输入实现）
 │       └── main/resources/
 │           ├── web/index.html                                   # 内置控制台
-│           └── com/zifang/z/bot/channel/channels.builtin.properties
-├── z-bot-desk/                    # Tauri 2 桌面壳（React + Vite + Rust，build-dmg.sh 打 .dmg）
-├── z-bot-desktop-packager/        # 只有 pom.xml（无 src、无 target、无 dist）
-├── _frontend/                     # 网页前端 Vite 工程：z-bot-suit（壳）+ z-bot-component（页面）
+│           └── com/zifang/z/llm/bot/channel/channels.builtin.properties
+├── z-llm-bot-desk/                    # Tauri 2 桌面壳（React + Vite + Rust，build-dmg.sh 打 .dmg）
+├── z-llm-bot-desktop-packager/        # 只有 pom.xml（无 src、无 target、无 dist）
+├── _frontend/                     # 网页前端 Vite 工程：z-llm-bot-suit（壳）+ z-llm-bot-component（页面）
 └── _doc/                          # 见文末「文档目录」
 ```
 
-实测体量（今日工作树）：主源码 `z-bot-core/src/main/java` **145 个 `.java` / 42,479 行**；
+实测体量（今日工作树）：主源码 `z-llm-bot-core/src/main/java` **145 个 `.java` / 42,479 行**；
 测试 `src/test` **130 个 `.java` / 38,360 行**（其中 `*Test.java` 117 支，其余 13 支是驱动/探针）。
-复算：`find z-bot-core/src/main/java -name '*.java' | wc -l`。
+复算：`find z-llm-bot-core/src/main/java -name '*.java' | wc -l`。
 
 仓里**没有** `Dockerfile`、`docker-compose*.yml`、`deploy/`、`k8s/`、`Makefile`（`find . -maxdepth 2` 实测无命中），
-桌面端壳在 `z-bot-desk/`（Tauri 2 + React/Vite），网页前端在 `_frontend/`；内置控制台仍是打进 jar 的单文件 `web/index.html`。
+桌面端壳在 `z-llm-bot-desk/`（Tauri 2 + React/Vite），网页前端在 `_frontend/`；内置控制台仍是打进 jar 的单文件 `web/index.html`。
 
 ---
 
@@ -157,7 +157,7 @@ z-llm-bot/
 ### 编译
 
 ```bash
-mvn -o -DskipTests package      # 产出 z-bot-core/target/z-bot-core.jar（shade 件，4,509 条目 / ~20.6 MB）
+mvn -o -DskipTests package      # 产出 z-llm-bot-core/target/z-llm-bot-core.jar（shade 件，4,509 条目 / ~20.6 MB）
 ```
 
 第三方版本由 `z-boot-parent:1.2.6` 供给（第三方地板与兄弟仓权威表均已并入 parent 自身）；
@@ -167,39 +167,39 @@ mvn -o -DskipTests package      # 产出 z-bot-core/target/z-bot-core.jar（shad
 ### 跑起来
 
 ```bash
-java -jar z-bot-core/target/z-bot-core.jar repl                    # 交互式 TUI（↑↓ 翻历史，/help 看命令）
-java -jar z-bot-core/target/z-bot-core.jar "用一句话解释 MVCC"      # 一次性提问，不进 repl
-java -jar z-bot-core/target/z-bot-core.jar serve --port 8080        # HTTP + SSE + web 控制台
-java -jar z-bot-core/target/z-bot-core.jar gateway --webhook-port 8090   # 多通道常驻
+java -jar z-llm-bot-core/target/z-llm-bot-core.jar repl                    # 交互式 TUI（↑↓ 翻历史，/help 看命令）
+java -jar z-llm-bot-core/target/z-llm-bot-core.jar "用一句话解释 MVCC"      # 一次性提问，不进 repl
+java -jar z-llm-bot-core/target/z-llm-bot-core.jar serve --port 8080        # HTTP + SSE + web 控制台
+java -jar z-llm-bot-core/target/z-llm-bot-core.jar gateway --webhook-port 8090   # 多通道常驻
 # 浏览器开 http://127.0.0.1:8080/
 ```
 
 顶层子命令共 10 支：`chat`、`repl`（别名 `interactive`）、`serve`、`gateway`、`status`、
-`sessions`、`send`、`pair`、`mcp`、`acp`。名单以 `ZBot.java` 的 `subcommands` 为准，
-复算：`sed -n '39,42p' z-bot-core/src/main/java/com/zifang/z/bot/ZBot.java`。
-`--help` / `--version` 由 picocli 的 `mixinStandardHelpOptions` 提供（`--version` 打的是 `z-bot 0.2.1`，
-面值不在 `ZBot.java` 里手写，取自 `BuildInfo.CLI_VERSION`；与 `<revision>` 的绑定由 `BuildInfoDriftTest` 钉住）。
+`sessions`、`send`、`pair`、`mcp`、`acp`。名单以 `ZLlmBot.java` 的 `subcommands` 为准，
+复算：`sed -n '39,42p' z-llm-bot-core/src/main/java/com/zifang/z/llm/bot/ZLlmBot.java`。
+`--help` / `--version` 由 picocli 的 `mixinStandardHelpOptions` 提供（`--version` 打的是 `z-llm-bot 0.2.1`，
+面值不在 `ZLlmBot.java` 里手写，取自 `BuildInfo.CLI_VERSION`；与 `<revision>` 的绑定由 `BuildInfoDriftTest` 钉住）。
 `sessions` 还有二级动词：`list` / `search` / `export`（JSONL）/ `stats` / `prune` / `version` / `lineage` / `end` / `archive`。
 
 ### profile 与数据根（结构性红线 1）
 
 代码与数据分离：profile 目录里只放数据与用户配置，仓库里不放。根目录解析优先级
-`-Dzbot.home` > 环境变量 `ZBOT_HOME` > `~/.zbot`（`BotConfig.defaultConfigDir()` 是唯一实现，
+`-Dzllm.bot.home` > 环境变量 `ZLLM_BOT_HOME` > `~/.z-llm-bot`（`BotConfig.defaultConfigDir()` 是唯一实现，
 `--config-dir <目录>` 是同一件事的显式写法，多 profile / CI / 测试都用它）。
 
 一个填满的 profile 目录是这 8 项（验收基线，见 roadmap §5 与 `_doc/005_testing/acceptance/*/EVIDENCE.md` 的杠④读数：
 `config.properties`、`state.db`、`sessions/`、`memories/`、`cron/`、`workspace/`、`models-cache.json`、
 `.stty.bak`）；此外按用法再长出 `skills/`、`delegate/summaries/`、`channels.properties`、`pairing.json`。
-注意：本机今天**没有** `~/.zbot`（`test -d ~/.zbot` ⇒ 假），那 8 项是跑过之后的形态，不是新装机的既有清单。
+注意：本机今天**没有** `~/.z-llm-bot`（`test -d ~/.z-llm-bot` ⇒ 假），那 8 项是跑过之后的形态，不是新装机的既有清单。
 
 **所有凭据只能经配置键或环境变量注入，README 与仓里都不放值。** 允许出现的名字只有这些：
 
 | 环境变量 | 用途 | 出处 |
 |---|---|---|
-| `ZBOT_HOME` | profile 数据根 | `config/BotConfig.java` |
-| `Z_BOT_PROVIDER` / `Z_BOT_MODEL` / `Z_BOT_API_KEY` / `Z_BOT_BASE_URL` | provider 级覆盖（只覆盖，不是存放真 key 的地方） | `config/BotConfig.java` |
-| `ZBOT_SKILLS_DIR` / `ZBOT_SKILL_PLATFORM` / `ZBOT_SKILL_ENVIRONMENTS` | 技能目录与平台/环境覆盖 | `slash/SlashRegistry.java`、`skill/SkillLoader.java` |
-| `ZBOT_EXEC_ENV_BACKEND` / `DOCKER_HOST` | 执行后端选择与 docker 端点 | `tool/env/ExecEnvConfig.java` |
+| `ZLLM_BOT_HOME` | profile 数据根 | `config/BotConfig.java` |
+| `ZLLM_BOT_PROVIDER` / `ZLLM_BOT_MODEL` / `ZLLM_BOT_API_KEY` / `ZLLM_BOT_BASE_URL` | provider 级覆盖（只覆盖，不是存放真 key 的地方） | `config/BotConfig.java` |
+| `ZLLM_BOT_SKILLS_DIR` / `ZLLM_BOT_SKILL_PLATFORM` / `ZLLM_BOT_SKILL_ENVIRONMENTS` | 技能目录与平台/环境覆盖 | `slash/SlashRegistry.java`、`skill/SkillLoader.java` |
+| `ZLLM_BOT_EXEC_ENV_BACKEND` / `DOCKER_HOST` | 执行后端选择与 docker 端点 | `tool/env/ExecEnvConfig.java` |
 
 配置键（键名从代码取）：
 
@@ -212,7 +212,7 @@ java -jar z-bot-core/target/z-bot-core.jar gateway --webhook-port 8090   # 多�
 | `agent.max.steps` / `agent.max.tokens` / `agent.token.budget` / `agent.temperature` / `agent.tool.choice` | ReAct 循环预算与工具选择策略 | `config/BotConfig.java` |
 | `agent.exec.confirm` / `agent.exec.confirm.whitelist` | 危险命令审批：硬线/危险表 + 白名单 | `tool/ExecGuard.java`、`tool/ApprovalService.java` |
 | `agent.delegate.max.depth` / `agent.delegate.max.children` / `agent.delegate.max.summary.chars` | 子代理委托：深度上限缺省 **2**（0=关掉 `delegate_task`）、异步并发宽度缺省 **3**、单条子代理回复进父上下文的字符上限缺省 **24000**（0=关掉裁切；超限则头尾各留一段、全文溢出落 `<configDir>/delegate/summaries`，footer 给 `read_file … offset=` 翻页指针） | `delegate/DelegateManager.java`、`delegate/SummaryBudget.java` |
-| `zbot.sandbox` / `agent.state.db` / `zbot.state.db` | 沙箱根与库路径覆盖 | `config/BotConfig.java`、`tool/Sandbox.java` |
+| `zllm.bot.sandbox` / `agent.state.db` / `zllm.bot.state.db` | 沙箱根与库路径覆盖 | `config/BotConfig.java`、`tool/Sandbox.java` |
 | `mcp.servers` | MCP server 清单（`stdio` / `http`） | `mcp/McpClientFactory.java` |
 | `skills.*`（`skills.bundled.dir` / `skills.commands.enabled` / `skills.guard.source` / `skills.platform.override`） | 技能装载与命令覆盖 | `skill/` |
 | `exec.env.*` | 执行环境这一族键（**只读这一族**） | `tool/env/ExecEnvConfig.java` |
@@ -223,7 +223,7 @@ java -jar z-bot-core/target/z-bot-core.jar gateway --webhook-port 8090   # 多�
 
 ## 📡 通道与入站面（只写键名，不写值）
 
-缺省档随 jar 走：`z-bot-core/src/main/resources/com/zifang/z/bot/channel/channels.builtin.properties`，
+缺省档随 jar 走：`z-llm-bot-core/src/main/resources/com/zifang/z/llm/bot/channel/channels.builtin.properties`，
 五种内置 kind 都能被 profile manifest 引用；`requires` 缺键 ⇒ 抛 `ChannelConfigException` 并点名缺哪个键。
 
 | kind | 缺省 enabled | outbound | 缺省端口 | 需要的配置键（值不入仓） | 入站路径 |
@@ -237,7 +237,7 @@ java -jar z-bot-core/target/z-bot-core.jar gateway --webhook-port 8090   # 多�
 `zmsg` 是**只出不进**的通道：它不监听端口、不注册任何 HTTP 端点、不碰 `TurnLease` 的会话语义，
 只把一条出站消息交给 z-msg 的 `POST /api/msg/send`（地址与凭据**只**由 manifest / CLI 覆盖注入，
 仓内零硬编码）。提交成功后，z-msg 回执里的 `msgId` 会写进送达台账的 `external_msg_id` 列
-⇒ z-bot 的账与 z-msg 的 `z_msg_delivery_log` 用同一个 msgId 串起来（join key 是本通道写过去的
+⇒ z-llm-bot 的账与 z-msg 的 `z_msg_delivery_log` 用同一个 msgId 串起来（join key 是本通道写过去的
 `idempotencyKey` = 台账义务 id）。实现见 `channel/ZMsgChannel.java`。
 
 三面共用**一个**入站 body 读取口：`channel/InboundLimits.MAX_BODY_BYTES = 65_536`（64 KiB，与 hermes wecom
@@ -314,7 +314,7 @@ mvn -o test -Dtest=HttpRouteLedgerTest#routesTsvIsInSyncWithLedger -Dp28.routes.
 | 运行态 | `GET /bot/status`、`GET /bot/clear`、`GET /bot/tools`、`POST /bot/stop`、`POST /bot/steer`、`POST /bot/chat`、`POST /bot/confirm` |
 | 流式 | `POST /bot/chat/stream`（SSE 帧：`step` `thought` `tool_call` `tool_result` `steer` `compact` `final` `done` `error` `confirm`） |
 | OpenAI 兼容面 | `POST /v1/chat/completions`（`agent_type`/`agent_id` 缺省走内置 ReAct；`hermes`/`claude-code` 走 CLI wrapper） |
-| 桌面端适配面 | `GET /health`、`GET/POST/DELETE /v1/sessions`（单条走 `GET/DELETE /v1/sessions/{id}`，创建回 201，删除回 `{deleted:true,id}`）、`GET/POST/DELETE /v1/agents`（列表回 `{agents:[...]}`，单条走 `GET/DELETE /v1/agents/{id}`，内置 `default` 不可删）；z-bot-desk 的 `SessionInfo`/`AgentInfo` 契约；`/workspace/**` 前缀面由 classpath `web/workspace` 托管，产物名带哈希故不进字面量台账 |
+| 桌面端适配面 | `GET /health`、`GET/POST/DELETE /v1/sessions`（单条走 `GET/DELETE /v1/sessions/{id}`，创建回 201，删除回 `{deleted:true,id}`）、`GET/POST/DELETE /v1/agents`（列表回 `{agents:[...]}`，单条走 `GET/DELETE /v1/agents/{id}`，内置 `default` 不可删）；z-llm-bot-desk 的 `SessionInfo`/`AgentInfo` 契约；`/workspace/**` 前缀面由 classpath `web/workspace` 托管，产物名带哈希故不进字面量台账 |
 | 本地执行模式 | `GET/POST /v1/local/projects`（本地项目目录，单条删 `DELETE /v1/local/projects/{id}`；`POST /v1/chat/completions` 带 `project_id` 时路由进目录专属 agent）、`GET/PUT /api/local/model-config`（自配模型落 `config.properties`，PUT 热清目录 agent 池） |
 | 会话 | `GET/POST /api/sessions`、`GET /api/session/messages`、`POST /api/session/switch`、`POST /api/session/delete` |
 | 模型 | `GET /api/models`（`ModelCatalogCache#catalog()`，供应商 `GET /v1/models`） |
@@ -335,7 +335,7 @@ mvn -o test -Dtest=HttpRouteLedgerTest#routesTsvIsInSyncWithLedger -Dp28.routes.
 ## 🧪 测试与验收
 
 ```bash
-rm -rf z-bot-core/target/surefire-reports z-bot-desktop-packager/target/surefire-reports
+rm -rf z-llm-bot-core/target/surefire-reports z-llm-bot-desktop-packager/target/surefire-reports
 mvn -o test          # 全 reactor（packager 无测试），不要加 -pl
 ```
 
@@ -347,9 +347,9 @@ mvn -o test          # 全 reactor（packager 无测试），不要加 -pl
 不是环境问题、也不该改成跳过：
 
 ```bash
-python3 -m venv ~/.cache/zbot_mcpvenv
-~/.cache/zbot_mcpvenv/bin/pip install "mcp<2"        # ← 版本上限是硬的
-export P21_PYTHON=~/.cache/zbot_mcpvenv/bin/python  # ← 硬前提，不设则退回系统 python3
+python3 -m venv ~/.cache/zllm_bot_mcpvenv
+~/.cache/zllm_bot_mcpvenv/bin/pip install "mcp<2"        # ← 版本上限是硬的
+export P21_PYTHON=~/.cache/zllm_bot_mcpvenv/bin/python  # ← 硬前提，不设则退回系统 python3
 mvn -o test
 ```
 
@@ -368,9 +368,9 @@ mvn -o test
 1. **杠①** `mvn -o test` 连跑 3 次，每轮 `Failures=Errors=Skipped=0` 且
    `BindException|Connection refused|SocketTimeout` 命中 0；
 2. **杠②** 变异注入：把守卫改坏，必须**具名 testcase** 变红（`_doc/005_testing/acceptance/p*/p*_mutation.py`，
-   共享锁 `$(git rev-parse --git-common-dir)/zbot-mutlock`）；
+   共享锁文件落在 `$(git rev-parse --git-common-dir)` 下）；
 3. **杠③** 真进程 E2E ≥3 整跑（起真 serve / 真 tty / 真 sqlite，读代码不算证据），量具如 `p28_e2e.py`；
-4. **杠④** 测试与 E2E 一个字都不许动 `~/.zbot/`（一律 `--config-dir` 指临时根）。
+4. **杠④** 测试与 E2E 一个字都不许动 `~/.z-llm-bot/`（一律 `--config-dir` 指临时根）。
 
 **当前树的杠① 是全绿的** —— 逐跑读数、三把尺与环境身份见
 `_doc/005_testing/acceptance/recheck-0930/EVIDENCE.md` §8.3（同机串行，跑在哪一棵树由同页 `identity.txt` 现读；
@@ -399,7 +399,7 @@ hermes（`~/.hermes/hermes-agent` @ `cbc1054e2`）口径改掉，且每处都有
 （`p27c/EVIDENCE.md` §1 记 `3d57571` 上 `1223 ×3`、`p30c/EVIDENCE.md` §1 记 `6f26621` 上 `1195 ×3`，
 两者都是 HEAD 的祖先，`git merge-base --is-ancestor` rc=0）。
 
-还有一支专门量 README 自己的守卫：`z-bot-core/src/test/java/com/zifang/z/bot/ReadmeClaimsTest.java`
+还有一支专门量 README 自己的守卫：`z-llm-bot-core/src/test/java/com/zifang/z/llm/bot/ReadmeClaimsTest.java`
 把本文的定量主张（版本、内核 pin、路由行数/路径数、`/api/commands` 行数、子命令支数与名单、
 delegate 三个缺省）逐条与代码重算对账，缺一条或数不等都算红 —— 本页那些加粗数字因此不许随手改。
 
@@ -407,23 +407,23 @@ delegate 三个缺省）逐条与代码重算对账，缺一条或数不等都�
 
 ## 📦 打包与分发
 
-**可执行 jar**：`z-bot-core` 的 `finalName=z-bot-core`，shade 在 `package` 阶段把 12 件 kernel +
-jline + okhttp/kotlin + jackson + sqlite + picocli 全打进去，manifest `Main-Class=com.zifang.z.bot.ZBot`。
+**可执行 jar**：`z-llm-bot-core` 的 `finalName=z-llm-bot-core`，shade 在 `package` 阶段把 12 件 kernel +
+jline + okhttp/kotlin + jackson + sqlite + picocli 全打进去，manifest `Main-Class=com.zifang.z.llm.bot.ZLlmBot`。
 中央上在架的那个件就是这个形状（20,591,303 B），所以它是"拿来直接跑"的产物，不是给别的 JVM 引的瘦库
 （见「进程形态」一节）。
 
-**桌面包**：`z-bot-desktop-packager`（`packaging=pom`，仓里只有它的 `pom.xml`）配
-`org.panteleyev:jpackage-maven-plugin:1.5.2` —— 输入是 `../z-bot-core/target`、主 jar `z-bot-core.jar`、
-`appName=z-bot`、`appVersion=${revision}`、`vendor=z-team`、产物落 `dist/`；按宿主平台由 `jpackage` 产出
+**桌面包**：`z-llm-bot-desktop-packager`（`packaging=pom`，仓里只有它的 `pom.xml`）配
+`org.panteleyev:jpackage-maven-plugin:1.5.2` —— 输入是 `../z-llm-bot-core/target`、主 jar `z-llm-bot-core.jar`、
+`appName=z-llm-bot`、`appVersion=${revision}`、`vendor=z-team`、产物落 `dist/`；按宿主平台由 `jpackage` 产出
 macOS `.dmg` / Windows `.exe` / Linux `.deb`。默认 `<jpackage.skip>true</jpackage.skip>`，
 要打包需本机有 JDK 14+ 的 `jpackage` 并显式：
 
 ```bash
 mvn -o -DskipTests package                                  # 先产 core 的 shade jar
-mvn -o -pl z-bot-desktop-packager -Djpackage.skip=false package   # 再打桌面包
+mvn -o -pl z-llm-bot-desktop-packager -Djpackage.skip=false package   # 再打桌面包
 ```
 
-本仓**从未在本机打过桌面包**（`z-bot-desktop-packager/` 下无 `target/`、无 `dist/`），也**没有**容器化资产
+本仓**从未在本机打过桌面包**（`z-llm-bot-desktop-packager/` 下无 `target/`、无 `dist/`），也**没有**容器化资产
 （无 `Dockerfile`、无 `docker-compose*.yml`、无 `k8s/`）—— 想要容器形态，就自己把 shade jar 塞进 JRE 基础镜像，
 并挂一个 profile 目录作数据卷。
 
@@ -431,10 +431,10 @@ mvn -o -pl z-bot-desktop-packager -Djpackage.skip=false package   # 再打桌面
 
 ## 🚧 明确没做的（别当成已完成）
 
-- **`0.2.0` 已在 Central**（2026-09-29 靠 `e35c46f` 补 `<autoPublish>true</autoPublish>` 才从 `VALIDATED` 变公开；
+- **改名前的旧坐标 `0.2.0` 已在 Central**（2026-09-29 靠 `e35c46f` 补 `<autoPublish>true</autoPublish>` 才从 `VALIDATED` 变公开；
   没有这一行时 `deploy` 一路 `BUILD SUCCESS` 却永远不可见）。仍**没做**的是"外部工程真 pull 验证"（P29 的后半腿）：
-  目前没有第三个工程从 repo1 拉 `z-bot-core:0.2.0` 跑通的证据。`0.3.0` 不存在。
-- `z-boot-parent` 的 `z-bot.version` 那格实测仍是 `0.1.0`（滞后一版），本仓靠按坐标写的 DM 条目顶住。
+  目前没有第三个工程从 repo1 拉更名前旧坐标 `0.2.0` 跑通的证据；改名后的新坐标 `z-llm-bot*` 尚未发布。`0.3.0` 不存在。
+- 父链 `z-boot-parent:1.2.6` 里本仓的版本属性实测为 `0.2.1`（已对齐）；本仓仍保留按坐标写的 DM 条目钉死自家属 reactor 版本。
 - 入站的**真凭据握手**仍然零验证：飞书/钉钉三条校验（SHA-256 验签、`{"encrypt": …}` 解密、钉钉 `sign` + 1 小时窗口）
   都实现并具名钉住了，但全部证据仍是"对 `127.0.0.1` 假端点发出的字节" —— 本机没有飞书/钉钉凭据。
 - 入站 body 上限 64 KiB 已闭合（门在分配之前），但**上限不是配置项**，改尺寸要重编。
