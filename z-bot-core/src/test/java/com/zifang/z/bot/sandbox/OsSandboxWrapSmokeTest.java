@@ -1,4 +1,4 @@
-package com.zifang.z.bot.sandbox;
+package com.zifang.util.core.sandbox;
 
 import org.junit.jupiter.api.Test;
 

@@ -1,6 +1,6 @@
 package com.zifang.z.bot.tool.env;
 
-import com.zifang.z.bot.sandbox.SandboxConfig;
+import com.zifang.util.core.sandbox.SandboxConfig;
 import com.zifang.z.bot.tool.Sandbox;
 
 import java.io.File;
@@ -119,7 +119,7 @@ public final class LocalExecEnvironment implements ExecEnvironment {
         for (String extra : config.osSandboxAdditionalWritePaths()) {
             b.additionalWritePath(extra);
         }
-        return com.zifang.z.bot.sandbox.OsSandboxWrap.wrap(b.build(), argv);
+        return com.zifang.util.core.sandbox.OsSandboxWrap.wrap(b.build(), argv);
     }
 
     /** 请求没给上界/超时时才套配置值；给过的一个都不改（回归要用调用方自己的口径）。 */
