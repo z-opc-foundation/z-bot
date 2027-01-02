@@ -46,7 +46,7 @@ public class SessionsCommand {
             description = "配置目录 = profile（默认 $ZLLM_BOT_HOME，再退 ~/.z-llm-bot）；state.db 缺省落在这个目录下")
     File configDir;
 
-    /** 解析优先级：--db &gt; 配置里的 agent.state.db &gt; -Dzllm.bot.state.db &gt; &lt;configDir&gt;/state.db。 */
+    /** 解析优先级：--db &gt; 配置里的 agent.state.db &gt; -Dz.llm.bot.state.db &gt; &lt;configDir&gt;/state.db。 */
     private static File dbFileOf(SessionsCommand parent, BotConfig cfg) {
         if (parent != null && parent.db != null && !parent.db.trim().isEmpty()) {
             return new File(parent.db.trim());

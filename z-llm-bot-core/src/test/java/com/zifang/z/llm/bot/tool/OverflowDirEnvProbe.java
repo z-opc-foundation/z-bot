@@ -20,7 +20,7 @@ import java.util.List;
  * "JUnit 里改不了本进程 env ⇒ 这一支永远不被断言 ⇒ 注入摘掉它测试照常绿"。</p>
  *
  * <p>探针刻意<b>不</b>调 {@code setOverflowDir}、也<b>不</b>设
- * {@code -Dzllm.bot.tool.result.dir}（那是第一、二级），于是第三级 {@code $ZLLM_BOT_HOME}
+ * {@code -Dz.llm.bot.tool.result.dir}（那是第一、二级），于是第三级 {@code $ZLLM_BOT_HOME}
  * 是唯一可能命中的那一级；解析结果与"超限正文到底落在哪儿"都用 {@code PROBE_*} 一行一条打到
  * stdout，由测试侧逐条判。父进程会把 {@code -Duser.home} 指到临时假 home，所以就算有人把解析
  * 改回写死 {@code ~/.z-llm-bot}，写出去的也只是假 home 里的东西（红线 1 / 杠④）。</p>

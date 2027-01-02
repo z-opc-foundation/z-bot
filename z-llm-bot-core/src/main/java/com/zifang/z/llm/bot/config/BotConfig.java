@@ -43,14 +43,14 @@ public final class BotConfig {
     }
 
     /**
-     * 红线 1 的单一解析点：{@code -Dzllm.bot.home} &gt; {@code ZLLM_BOT_HOME} &gt; {@code ~/.z-llm-bot}。
+     * 红线 1 的单一解析点：{@code -Dz.llm.bot.home} &gt; {@code ZLLM_BOT_HOME} &gt; {@code ~/.z-llm-bot}。
      *
      * <p>{@code ZLLM_BOT_HOME} 这个名字在 {@code PairCommand} 的报错文案里已经写了很久，但此前
      * 全仓没有任何一处真的读它 —— 多 profile 隔离实际只有 {@code --config-dir} 一条路。
      * 系统属性那条分支同时是单测注入 profile 的口子（进程内改不了环境变量）。</p>
      */
     public static File defaultConfigDir() {
-        String home = trim(System.getProperty("zllm.bot.home"));
+        String home = trim(System.getProperty("z.llm.bot.home"));
         if (home.isEmpty()) {
             home = trim(System.getenv("ZLLM_BOT_HOME"));
         }
@@ -58,14 +58,14 @@ public final class BotConfig {
     }
 
     /**
-     * 沙箱根的单一解析点：{@code --sandbox} &gt; {@code -Dzllm.bot.sandbox} &gt;
+     * 沙箱根的单一解析点：{@code --sandbox} &gt; {@code -Dz.llm.bot.sandbox} &gt;
      * {@code <configDir>/workspace}。此前这条优先级链在 {@code AgentOptions}、
      * {@code BotAgent.Builder}、{@code Sandbox} 各抄了一份，每份的缺省值都写死 {@code ~/.z-llm-bot}。
      */
     public static File resolveWorkspaceDir(File configDir, String cliOverride) {
         String v = trim(cliOverride);
         if (v.isEmpty()) {
-            v = trim(System.getProperty("zllm.bot.sandbox"));
+            v = trim(System.getProperty("z.llm.bot.sandbox"));
         }
         if (!v.isEmpty()) {
             return new File(v);
@@ -78,7 +78,7 @@ public final class BotConfig {
         return new File(configDir == null ? defaultConfigDir() : configDir, "sessions");
     }
 
-    /** 沙箱根（{@code --sandbox}/{@code -Dzllm.bot.sandbox} 都不给时的缺省档）。 */
+    /** 沙箱根（{@code --sandbox}/{@code -Dz.llm.bot.sandbox} 都不给时的缺省档）。 */
     public File workspaceDir() {
         return resolveWorkspaceDir(configDir, null);
     }
@@ -215,7 +215,7 @@ public final class BotConfig {
         if (!cliEngine.isEmpty()) {
             this.cliEngine = cliEngine;
         }
-        String cliEngineCmd = System.getProperty("zllm.bot.engine.command", "");
+        String cliEngineCmd = System.getProperty("z.llm.bot.engine.command", "");
         if (cliEngineCmd.isEmpty()) {
             cliEngineCmd = trim(props.getProperty("agent.engine.command"));
         }
@@ -247,7 +247,7 @@ public final class BotConfig {
         this.fallbackModels = splitList(props.getProperty("llm.fallback.models"));
         String stateDb = trim(props.getProperty("agent.state.db"));
         if (stateDb.isEmpty()) {
-            stateDb = System.getProperty("zllm.bot.state.db", "");
+            stateDb = System.getProperty("z.llm.bot.state.db", "");
         }
         if (stateDb.isEmpty()) {
             // 缺省跟着 configDir 走 — 写死 ~/.z-llm-bot 会让 --config-dir 多 profile 共享同一个会话库
@@ -792,7 +792,7 @@ public final class BotConfig {
 
     /**
      * {@code skills.platform.override} —— 覆盖 OS 探测（给测试/验收用；留空 = 自动探测）。
-     * 同时写回系统属性 {@code zllm.bot.skills.platform}，让静态的 {@code SkillLoader} 判定看到它。
+     * 同时写回系统属性 {@code z.llm.bot.skills.platform}，让静态的 {@code SkillLoader} 判定看到它。
      */
     public String getSkillsPlatformOverride() {
         return trim(rawProps.getProperty("skills.platform.override"));

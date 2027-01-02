@@ -95,7 +95,7 @@ public class AgentOptions {
         return agent;
     }
 
-    /** {@code --sandbox} 优先，其次 {@code -Dzllm.bot.sandbox}，最后 {@code <configDir>/workspace}。 */
+    /** {@code --sandbox} 优先，其次 {@code -Dz.llm.bot.sandbox}，最后 {@code <configDir>/workspace}。 */
     public File sandboxDir(BotConfig config) {
         File fromCli = config == null ? configDir : config.getConfigDir();
         return BotConfig.resolveWorkspaceDir(fromCli, sandbox);

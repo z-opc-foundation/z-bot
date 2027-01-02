@@ -59,8 +59,8 @@ public class BotConfigP1Test {
      */
     @Test
     public void stateDbDefaultsInsideConfigDir() throws Exception {
-        String saved = System.getProperty("zllm.bot.state.db");
-        System.clearProperty("zllm.bot.state.db");
+        String saved = System.getProperty("z.llm.bot.state.db");
+        System.clearProperty("z.llm.bot.state.db");
         try {
             File dir = tmp.newFolder("profile-a");
             assertEquals(new File(dir, "state.db").getAbsolutePath(),
@@ -74,14 +74,14 @@ public class BotConfigP1Test {
             assertEquals(custom.getAbsolutePath(), BotConfig.load(explicit).getStateDbPath());
 
             File viaSys = tmp.newFolder("profile-c");
-            System.setProperty("zllm.bot.state.db", new File(viaSys, "sys.db").getAbsolutePath());
+            System.setProperty("z.llm.bot.state.db", new File(viaSys, "sys.db").getAbsolutePath());
             assertEquals(new File(viaSys, "sys.db").getAbsolutePath(),
                     BotConfig.load(viaSys).getStateDbPath());
         } finally {
             if (saved == null) {
-                System.clearProperty("zllm.bot.state.db");
+                System.clearProperty("z.llm.bot.state.db");
             } else {
-                System.setProperty("zllm.bot.state.db", saved);
+                System.setProperty("z.llm.bot.state.db", saved);
             }
         }
     }

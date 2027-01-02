@@ -63,8 +63,8 @@ public final class Toolkit {
     public static final String DEFAULT_TOOLSET = "builtin";
     /** 溢出后留在上下文里的预览字符数（hermes budget_config.DEFAULT_PREVIEW_SIZE_CHARS=1_500）。 */
     public static final long DEFAULT_PREVIEW_CHARS = 1_500L;
-    /** 溢出目录的显式覆盖入口：{@code -Dzllm.bot.tool.result.dir=/some/data/dir}。 */
-    public static final String OVERFLOW_DIR_PROPERTY = "zllm.bot.tool.result.dir";
+    /** 溢出目录的显式覆盖入口：{@code -Dz.llm.bot.tool.result.dir=/some/data/dir}。 */
+    public static final String OVERFLOW_DIR_PROPERTY = "z.llm.bot.tool.result.dir";
     /** 溢出目录的 profile 覆盖入口：{@code $ZLLM_BOT_HOME/tool-results}（红线 1：跟 profile 走，不写死 ~/.z-llm-bot）。 */
     public static final String ZLLM_BOT_HOME_ENV = "ZLLM_BOT_HOME";
 
@@ -441,7 +441,7 @@ public final class Toolkit {
     }
 
     /**
-     * 解析溢出目录：显式注入 &gt; {@code -Dzllm.bot.tool.result.dir} &gt; {@code $ZLLM_BOT_HOME/tool-results}。
+     * 解析溢出目录：显式注入 &gt; {@code -Dz.llm.bot.tool.result.dir} &gt; {@code $ZLLM_BOT_HOME/tool-results}。
      * 三者都没有 → null（宁可截断，也不凭空写死一个 ~/.z-llm-bot —— 红线 1）。
      */
     private File resolveOverflowDir() {

@@ -152,7 +152,7 @@ public class HttpRouteLedgerTest {
         String generated = renderRoutesTsv();
         if (!committed.exists()) {
             fail("ROUTES.tsv 不在盘上；生成命令：mvn -o test -Dtest=HttpRouteLedgerTest"
-                    + " -Dp28.routes.write=true（当前指向 " + committed + "）");
+                    + " -Dz.llm.bot.p28.routes.write=true（当前指向 " + committed + "）");
         }
         String onDisk = new String(Files.readAllBytes(committed.toPath()), StandardCharsets.UTF_8);
         if (!onDisk.equals(generated)) {
@@ -313,7 +313,7 @@ public class HttpRouteLedgerTest {
         StringBuilder sb = new StringBuilder();
         sb.append("# p28a 路由台账 —— 由 HttpChannel.routes() 渲染，别手写这一份\n");
         sb.append("# 复算/再生成: mvn -o test -Dtest=HttpRouteLedgerTest#routesTsvIsInSyncWithLedger")
-                .append(" -Dp28.routes.write=true\n");
+                .append(" -Dz.llm.bot.p28.routes.write=true\n");
         sb.append("# 分母: ").append(HttpChannel.routes().size()).append(" 行 (方法粒度) / ")
                 .append(HttpChannel.paths().size()).append(" 条路径 (dispatch 字面量口径)\n");
         sb.append("method\tpath\tshape\tauth\tbind_scope\tshape_contract\trow_count_from\tdefect\n");
@@ -348,12 +348,12 @@ public class HttpRouteLedgerTest {
     }
 
     /**
-     * {@code -Dp28.routes.write=true} 时把生成的 TSV 直接覆盖到仓里那份 —— 只给再生成用，
+     * {@code -Dz.llm.bot.p28.routes.write=true} 时把生成的 TSV 直接覆盖到仓里那份 —— 只给再生成用，
      * 平时这条路径不开，比对逻辑仍然是"committed 必须逐字节等于渲染结果"。
      */
     @Before
     public void maybeRegenerate() throws Exception {
-        if (targetWritten > 0 || !Boolean.getBoolean("p28.routes.write")) {
+        if (targetWritten > 0 || !Boolean.getBoolean("z.llm.bot.p28.routes.write")) {
             return;
         }
         targetWritten++;

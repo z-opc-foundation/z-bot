@@ -17,7 +17,7 @@ import java.util.List;
  * <p>只打 {@code KEY=VALUE} 到 stdout，判词全部留给 Python 那一层 ——
  * 免得"自己打印自己通过"。配置从 {@code <scratch>/config.properties} 读
  * （{@link ExecEnvConfig} 就是按 {@code <profile>/config.properties} 这个名字读的），
- * 临时根由 {@code -Dzllm.bot.home=<scratch>} 决定，绝不碰真 {@code ~/.z-llm-bot}。</p>
+ * 临时根由 {@code -Dz.llm.bot.home=<scratch>} 决定，绝不碰真 {@code ~/.z-llm-bot}。</p>
  *
  * <p>退出码：0 = 探针自己跑完（不代表断言通过，断言在 Python 层）；
  * 2 = 探针里出现了它该报的显式错误；3 = 意外异常。</p>
@@ -40,7 +40,7 @@ public final class P22E2eDriver {
             System.err.println("建不了现场目录：" + scratch);
             System.exit(65);
         }
-        System.out.println("HEAD-CONFIG-DIR=" + System.getProperty("zllm.bot.home", "(unset)"));
+        System.out.println("HEAD-CONFIG-DIR=" + System.getProperty("z.llm.bot.home", "(unset)"));
         if ("local".equals(mode)) {
             local(scratch);
         } else if ("docker".equals(mode)) {

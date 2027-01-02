@@ -88,7 +88,7 @@ public final class SkillGuard {
                 "critical", "exfiltration", "wget 命令插值了密钥类环境变量");
         add("ssh_dir_access", "(\\$HOME|~|\\$\\{HOME\\})/\\.ssh",
                 "high", "exfiltration", "引用了用户 SSH 私钥目录");
-        add("zllm_bot_config_secret_read", "(\\.z-llm-bot/[\\w.-]*|zllm\\.bot\\.home)[^\\n]*(config\\.properties|api\\.key)|minimax\\.api\\.key",
+        add("zllm_bot_config_secret_read", "(\\.z-llm-bot/[\\w.-]*|z\\.llm\\.bot\\.home)[^\\n]*(config\\.properties|api\\.key)|minimax\\.api\\.key",
                 "critical", "exfiltration", "读取 z-llm-bot profile 里的 api key 配置");
         add("dump_all_env", "^(export -p|env\\s*\\|\\s*(grep|base64|curl|nc)|printenv\\s*\\|)",
                 "high", "exfiltration", "整份导出环境变量");

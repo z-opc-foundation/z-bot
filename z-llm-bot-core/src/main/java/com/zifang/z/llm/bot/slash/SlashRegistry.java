@@ -210,11 +210,11 @@ public final class SlashRegistry {
      * 默认技能根下的<b>全部</b>技能（含被门藏掉的）：门控与记账都在 {@link SkillCommands#plan}
      * 里做，这样"为什么没进命令表"才留得下痕，而不是在扫盘阶段就被静默过滤掉。
      *
-     * <p>根解析：{@code -Dzllm.bot.skills.dir} &gt; {@code ZLLM_BOT_SKILLS_DIR} &gt;
-     * {@code <configDir>/skills}；关掉技能命令用 {@code -Dzllm.bot.skills.commands=false}。</p>
+     * <p>根解析：{@code -Dz.llm.bot.skills.dir} &gt; {@code ZLLM_BOT_SKILLS_DIR} &gt;
+     * {@code <configDir>/skills}；关掉技能命令用 {@code -Dz.llm.bot.skills.commands=false}。</p>
      */
     public static List<SkillLoader.Skill> defaultSkillsForCommands() {
-        if ("false".equalsIgnoreCase(trimmed(System.getProperty("zllm.bot.skills.commands")))) {
+        if ("false".equalsIgnoreCase(trimmed(System.getProperty("z.llm.bot.skills.commands")))) {
             return new ArrayList<SkillLoader.Skill>();
         }
         return SkillLoader.scan(defaultSkillsRoot());
@@ -222,14 +222,14 @@ public final class SlashRegistry {
 
     /** 默认技能根下真正该被供货的那批（prompt 口径与命令表口径共用同一套判定）。 */
     public static List<SkillLoader.Skill> defaultOfferableSkills() {
-        if ("false".equalsIgnoreCase(trimmed(System.getProperty("zllm.bot.skills.commands")))) {
+        if ("false".equalsIgnoreCase(trimmed(System.getProperty("z.llm.bot.skills.commands")))) {
             return new ArrayList<SkillLoader.Skill>();
         }
         return SkillLoader.scanOffers(defaultSkillsRoot());
     }
 
     static File defaultSkillsRoot() {
-        String dir = trimmed(System.getProperty("zllm.bot.skills.dir"));
+        String dir = trimmed(System.getProperty("z.llm.bot.skills.dir"));
         if (dir.isEmpty()) {
             dir = trimmed(System.getenv("ZLLM_BOT_SKILLS_DIR"));
         }

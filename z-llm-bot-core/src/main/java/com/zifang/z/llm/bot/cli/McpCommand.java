@@ -20,7 +20,7 @@ import java.util.concurrent.Callable;
  * {@code z-llm-bot mcp …} — 反向 MCP：把 z-llm-bot 当 <b>MCP server</b> 暴露出去（P21 §6）。
  *
  * <p>注册形状照 {@link SessionsCommand}：顶层子命令 {@code mcp} + 嵌套 {@code serve}，
- * 配置目录/库文件的解析口径也走同一套（{@code --db > agent.state.db > -Dzllm.bot.state.db >
+ * 配置目录/库文件的解析口径也走同一套（{@code --db > agent.state.db > -Dz.llm.bot.state.db >
  * <configDir>/state.db}），免得出现"两条命令看的是两个库"这种第二事实来源。</p>
  *
  * <p><b>只读</b>：本命令只挂 {@link ZLlmBotMcpServe} 那两条读端工具（会话列表 / 消息读取），

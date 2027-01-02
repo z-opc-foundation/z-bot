@@ -36,7 +36,7 @@ import static org.junit.Assert.assertTrue;
  * 真实 home。所以这里盯的不是「有没有开关」，而是<strong>缺省值本身跟不跟着 profile 走</strong>。</p>
  *
  * <p>{@code ZLLM_BOT_HOME} 此前只在 {@code PairCommand} 的报错文案里出现过，全仓没有一处真的读它；
- * 现在它是 {@link BotConfig#defaultConfigDir()} 的第二档，第一档 {@code -Dzllm.bot.home}
+ * 现在它是 {@link BotConfig#defaultConfigDir()} 的第二档，第一档 {@code -Dz.llm.bot.home}
  * 同时充当单测注入 profile 的口子（进程内改不了环境变量）。</p>
  */
 public class ProfileIsolationTest {
@@ -102,7 +102,7 @@ public class ProfileIsolationTest {
 
     /**
      * 缺 key 的提示要指向<strong>你正在用的那个 profile</strong>。写死 {@code ~/.z-llm-bot} 时，
-     * 第二个 profile 里缺 key 会把人引去改错文件 —— 改了也不生效，因为进程读的是 {@code -Dzllm.bot.home}。
+     * 第二个 profile 里缺 key 会把人引去改错文件 —— 改了也不生效，因为进程读的是 {@code -Dz.llm.bot.home}。
      */
     @Test
     public void missingKeyHintNamesTheProfileItWasLoadedFrom() throws Exception {
@@ -110,7 +110,7 @@ public class ProfileIsolationTest {
         Files.write(new File(home, "config.properties").toPath(),
                 ("provider=minimax\nminimax.type=openai\nminimax.api.key=\n")
                         .getBytes(StandardCharsets.UTF_8));
-        prop("zllm.bot.home", home.getAbsolutePath());
+        prop("z.llm.bot.home", home.getAbsolutePath());
         com.zifang.z.llm.bot.cli.AgentOptions opts = new com.zifang.z.llm.bot.cli.AgentOptions();
         BotConfig cfg = opts.loadConfig();
         PrintStream realErr = System.err;
@@ -131,7 +131,7 @@ public class ProfileIsolationTest {
     @Test
     public void zllmbotHomePropertyIsTheProfileDefault() throws Exception {
         File home = profile();
-        prop("zllm.bot.home", home.getAbsolutePath());
+        prop("z.llm.bot.home", home.getAbsolutePath());
 
         assertEquals(home, BotConfig.defaultConfigDir());
         assertEquals("load() 必须读同一个 profile",
@@ -141,7 +141,7 @@ public class ProfileIsolationTest {
     @Test
     public void absentProfileFallsBackToHomeDotZllmBot() throws Exception {
         File expected = new File(System.getProperty("user.home"), ".z-llm-bot");
-        assertEquals("没有 -Dzllm.bot.home / ZLLM_BOT_HOME 时仍应是 ~/.z-llm-bot（老行为不变）",
+        assertEquals("没有 -Dz.llm.bot.home / ZLLM_BOT_HOME 时仍应是 ~/.z-llm-bot（老行为不变）",
                 expected.getCanonicalPath(), BotConfig.defaultConfigDir().getCanonicalPath());
     }
 
@@ -149,7 +149,7 @@ public class ProfileIsolationTest {
     @Test
     public void everyDataDirFollowsTheProfile() throws Exception {
         File home = profile();
-        prop("zllm.bot.home", home.getAbsolutePath());
+        prop("z.llm.bot.home", home.getAbsolutePath());
         BotConfig config = BotConfig.load();
 
         assertEquals(new File(home, "sessions"), config.sessionsDir());
@@ -170,15 +170,15 @@ public class ProfileIsolationTest {
         File cli = folder.newFolder("cli-sandbox");
         File sys = folder.newFolder("sysprop-sandbox");
 
-        prop("zllm.bot.sandbox", sys.getAbsolutePath());
-        assertEquals("--sandbox 必须压过 -Dzllm.bot.sandbox",
+        prop("z.llm.bot.sandbox", sys.getAbsolutePath());
+        assertEquals("--sandbox 必须压过 -Dz.llm.bot.sandbox",
                 cli, BotConfig.resolveWorkspaceDir(home, cli.getAbsolutePath()));
 
-        prop("zllm.bot.sandbox", sys.getAbsolutePath());
-        assertEquals("没有 --sandbox 时 -Dzllm.bot.sandbox 生效",
+        prop("z.llm.bot.sandbox", sys.getAbsolutePath());
+        assertEquals("没有 --sandbox 时 -Dz.llm.bot.sandbox 生效",
                 sys, BotConfig.resolveWorkspaceDir(home, "  "));
 
-        clearProp("zllm.bot.sandbox");
+        clearProp("z.llm.bot.sandbox");
         assertEquals("两个都不给才回落到 <profile>/workspace",
                 new File(home, "workspace"), BotConfig.resolveWorkspaceDir(home, null));
     }
@@ -201,13 +201,13 @@ public class ProfileIsolationTest {
                 new File(home, "state.db").getAbsolutePath(), config.getStateDbPath());
 
         File sysSandbox = folder.newFolder("sysprop-sb");
-        prop("zllm.bot.sandbox", sysSandbox.getAbsolutePath());
-        assertEquals("-Dzllm.bot.sandbox 只搬沙箱",
+        prop("z.llm.bot.sandbox", sysSandbox.getAbsolutePath());
+        assertEquals("-Dz.llm.bot.sandbox 只搬沙箱",
                 sysSandbox, BotConfig.resolveWorkspaceDir(home, null));
-        assertEquals("-Dzllm.bot.sandbox 不该牵动会话目录",
+        assertEquals("-Dz.llm.bot.sandbox 不该牵动会话目录",
                 new File(home, "sessions"), config.sessionsDir());
 
-        clearProp("zllm.bot.sandbox");
+        clearProp("z.llm.bot.sandbox");
         BotConfig moved = BotConfig.load(other);
         assertEquals("换 profile ⇒ 沙箱与会话一起搬",
                 Arrays.asList(new File(other, "workspace"), new File(other, "sessions")),
@@ -219,7 +219,7 @@ public class ProfileIsolationTest {
     @Test
     public void agentBuilderKeepsEveryArtifactInsideTheProfile() throws Exception {
         File home = profile();
-        prop("zllm.bot.home", home.getAbsolutePath());
+        prop("z.llm.bot.home", home.getAbsolutePath());
         writeConfig(home, "agent.delegate.max.depth=0\n");
 
         BotAgent agent = BotAgent.builder(BotConfig.load(home)).withoutCenter().build();

@@ -96,8 +96,8 @@ public class SkillFrontmatterTest {
 
     @Test
     public void environmentMismatchIsRecordedAsHiddenReason() throws Exception {
-        String prev = System.getProperty("zllm.bot.skills.environments");
-        System.setProperty("zllm.bot.skills.environments", "");
+        String prev = System.getProperty("z.llm.bot.skills.environments");
+        System.setProperty("z.llm.bot.skills.environments", "");
         try {
             SkillLoader.Skill s = write("s6only", "name: s6only\nenvironments: [s6]\n", "正文");
             assertFalse(s.offerable());
@@ -105,9 +105,9 @@ public class SkillFrontmatterTest {
                     s.hiddenReason.contains("environments=[s6]"));
         } finally {
             if (prev == null) {
-                System.clearProperty("zllm.bot.skills.environments");
+                System.clearProperty("z.llm.bot.skills.environments");
             } else {
-                System.setProperty("zllm.bot.skills.environments", prev);
+                System.setProperty("z.llm.bot.skills.environments", prev);
             }
         }
     }

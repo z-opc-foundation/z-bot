@@ -54,7 +54,7 @@ z-llm-bot/
 
 ### 3.2 HTTP / SSE 与内置控制台
 
-路由清单是**被跟踪的文件** `_doc/005_testing/acceptance/p28/ROUTES.tsv`（由 `HttpChannel.routes()` 渲染，**26 行方法粒度 / 23 条路径 dispatch 字面量口径**），与代码不同源就红（`HttpRouteLedgerTest#routesTsvIsInSyncWithLedger`，`-Dp28.routes.write=true` 重新生成）。
+路由清单是**被跟踪的文件** `_doc/005_testing/acceptance/p28/ROUTES.tsv`（由 `HttpChannel.routes()` 渲染，**26 行方法粒度 / 23 条路径 dispatch 字面量口径**），与代码不同源就红（`HttpRouteLedgerTest#routesTsvIsInSyncWithLedger`，`-Dz.llm.bot.p28.routes.write=true` 重新生成）。
 
 覆盖面：`GET /`、`/index.html`、`/web`、`/console`（控制台 HTML）、`/bot/status`、`/bot/clear`、`/bot/stop`、`/bot/steer`、`/bot/tools`、`/bot/chat`、`/bot/confirm`、`/bot/chat/stream`（SSE 帧：`step` `thought` `tool_call` `tool_result` `steer` `compact` `final` `done` `error` `confirm`）、`/api/sessions`（GET/POST）、`/api/session/messages`、`/api/session/switch`、`/api/session/delete`、`/api/models`、`/api/skill/list`、`/api/skill/sync`（GET/POST）、`/api/skill/push`、`/api/cron`（GET/POST）、`/api/agent/register`、`/api/commands`。全部路由 `auth=NONE(loopback-only)`、`bind_scope=LOOPBACK_DEFAULT`。
 
@@ -95,7 +95,7 @@ z-llm-bot/
 
 ### 3.7 profile 与数据根
 
-根目录解析优先级 `-Dzllm.bot.home` > 环境变量 `ZLLM_BOT_HOME` > `~/.z-llm-bot`（唯一实现是 `BotConfig.defaultConfigDir()`，`--config-dir <目录>` 是同一件事的显式写法）。一个填满的 profile 目录含 8 项：`config.properties`、`state.db`、`sessions/`、`memories/`、`cron/`、`workspace/`、`models-cache.json`、`.stty.bak`；按用法还会长出 `skills/`、`delegate/summaries/`、`channels.properties`、`pairing.json`。**代码与数据分离：profile 目录里只放数据与用户配置，仓库里不放。**
+根目录解析优先级 `-Dz.llm.bot.home` > 环境变量 `ZLLM_BOT_HOME` > `~/.z-llm-bot`（唯一实现是 `BotConfig.defaultConfigDir()`，`--config-dir <目录>` 是同一件事的显式写法）。一个填满的 profile 目录含 8 项：`config.properties`、`state.db`、`sessions/`、`memories/`、`cron/`、`workspace/`、`models-cache.json`、`.stty.bak`；按用法还会长出 `skills/`、`delegate/summaries/`、`channels.properties`、`pairing.json`。**代码与数据分离：profile 目录里只放数据与用户配置，仓库里不放。**
 
 ## 4. 对外集成 / 上下游
 

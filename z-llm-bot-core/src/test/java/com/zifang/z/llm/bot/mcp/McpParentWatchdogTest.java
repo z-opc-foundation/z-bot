@@ -287,7 +287,7 @@ public class McpParentWatchdogTest {
     // ------------------------------------------------------------------ 读数落盘
 
     private static File readingsFile() throws IOException {
-        String dir = System.getProperty("zllm.bot.p21.readings.dir",
+        String dir = System.getProperty("z.llm.bot.p21.readings.dir",
                 System.getProperty("user.home") + "/.cache/zllmbot-p21");
         File d = new File(dir);
         if (!d.isDirectory() && !d.mkdirs() && !d.isDirectory()) {

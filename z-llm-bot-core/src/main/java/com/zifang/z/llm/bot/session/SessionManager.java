@@ -41,7 +41,7 @@ public class SessionManager {
             java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 6);
     private String currentSessionId;
 
-    /** 无 profile 上下文时的兜底档：跟着 {@code ZLLM_BOT_HOME}/{@code -Dzllm.bot.home} 走，不再写死 {@code ~/.z-llm-bot}。 */
+    /** 无 profile 上下文时的兜底档：跟着 {@code ZLLM_BOT_HOME}/{@code -Dz.llm.bot.home} 走，不再写死 {@code ~/.z-llm-bot}。 */
     public SessionManager() {
         this(new File(com.zifang.z.llm.bot.config.BotConfig.defaultConfigDir(), "sessions"));
     }

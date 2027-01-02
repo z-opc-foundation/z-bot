@@ -255,8 +255,8 @@ public class BotAgent {
             // 验收/测试用的平台覆盖口：skills.platform.override → SkillLoader 的量测口子
             String platformOverride = b.config.getSkillsPlatformOverride();
             if (!platformOverride.isEmpty()
-                    && System.getProperty("zllm.bot.skills.platform") == null) {
-                System.setProperty("zllm.bot.skills.platform", platformOverride);
+                    && System.getProperty("z.llm.bot.skills.platform") == null) {
+                System.setProperty("z.llm.bot.skills.platform", platformOverride);
             }
         }
         this.cronScheduler = b.cronScheduler;
@@ -2387,7 +2387,7 @@ public class BotAgent {
             }
             if (sandbox == null) {
                 // 红线 1：沙箱根跟着 profile 走（--sandbox 已在 AgentOptions 里套好，这里只兜
-                // builder 没被 CLI 装配的路径，并保留 -Dzllm.bot.sandbox 覆盖）
+                // builder 没被 CLI 装配的路径，并保留 -Dz.llm.bot.sandbox 覆盖）
                 sandbox = new Sandbox(BotConfig.resolveWorkspaceDir(
                         config == null ? null : config.getConfigDir(), null).getAbsolutePath());
             }

@@ -393,7 +393,7 @@ public class BotCenterClient {
     }
 
     private static void debug(String msg) {
-        if (Boolean.getBoolean("zllm.bot.debug")) {
+        if (Boolean.getBoolean("z.llm.bot.debug")) {
             System.out.println("[bot-center] " + msg);
         }
     }

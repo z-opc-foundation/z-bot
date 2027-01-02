@@ -595,7 +595,7 @@ public class DockerExecEnvironmentTest {
     }
 
     private static String scratch(String label) {
-        File base = new File(System.getProperty("zllm.bot.p22.scratch",
+        File base = new File(System.getProperty("z.llm.bot.p22.scratch",
                 new File(System.getProperty("user.home"), ".cache/zllmbot-p22-lead/test").getAbsolutePath()), label);
         if (!base.isDirectory() && !base.mkdirs()) {
             throw new IllegalStateException("建不了临时目录：" + base);

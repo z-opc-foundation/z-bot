@@ -184,7 +184,7 @@ java -jar z-llm-bot-core/target/z-llm-bot-core.jar gateway --webhook-port 8090  
 ### profile 与数据根（结构性红线 1）
 
 代码与数据分离：profile 目录里只放数据与用户配置，仓库里不放。根目录解析优先级
-`-Dzllm.bot.home` > 环境变量 `ZLLM_BOT_HOME` > `~/.z-llm-bot`（`BotConfig.defaultConfigDir()` 是唯一实现，
+`-Dz.llm.bot.home` > 环境变量 `ZLLM_BOT_HOME` > `~/.z-llm-bot`（`BotConfig.defaultConfigDir()` 是唯一实现，
 `--config-dir <目录>` 是同一件事的显式写法，多 profile / CI / 测试都用它）。
 
 一个填满的 profile 目录是这 8 项（验收基线，见 roadmap §5 与 `_doc/005_testing/acceptance/*/EVIDENCE.md` 的杠④读数：
@@ -212,7 +212,7 @@ java -jar z-llm-bot-core/target/z-llm-bot-core.jar gateway --webhook-port 8090  
 | `agent.max.steps` / `agent.max.tokens` / `agent.token.budget` / `agent.temperature` / `agent.tool.choice` | ReAct 循环预算与工具选择策略 | `config/BotConfig.java` |
 | `agent.exec.confirm` / `agent.exec.confirm.whitelist` | 危险命令审批：硬线/危险表 + 白名单 | `tool/ExecGuard.java`、`tool/ApprovalService.java` |
 | `agent.delegate.max.depth` / `agent.delegate.max.children` / `agent.delegate.max.summary.chars` | 子代理委托：深度上限缺省 **2**（0=关掉 `delegate_task`）、异步并发宽度缺省 **3**、单条子代理回复进父上下文的字符上限缺省 **24000**（0=关掉裁切；超限则头尾各留一段、全文溢出落 `<configDir>/delegate/summaries`，footer 给 `read_file … offset=` 翻页指针） | `delegate/DelegateManager.java`、`delegate/SummaryBudget.java` |
-| `zllm.bot.sandbox` / `agent.state.db` / `zllm.bot.state.db` | 沙箱根与库路径覆盖 | `config/BotConfig.java`、`tool/Sandbox.java` |
+| `z.llm.bot.sandbox` / `agent.state.db` / `z.llm.bot.state.db` | 沙箱根与库路径覆盖 | `config/BotConfig.java`、`tool/Sandbox.java` |
 | `mcp.servers` | MCP server 清单（`stdio` / `http`） | `mcp/McpClientFactory.java` |
 | `skills.*`（`skills.bundled.dir` / `skills.commands.enabled` / `skills.guard.source` / `skills.platform.override`） | 技能装载与命令覆盖 | `skill/` |
 | `exec.env.*` | 执行环境这一族键（**只读这一族**） | `tool/env/ExecEnvConfig.java` |
@@ -303,7 +303,7 @@ z-msg 的地址与 token **只**由 manifest / CLI 注入（`channel.<name>.conf
 **39 行（方法粒度）/ 29 条路径（dispatch 字面量口径）**，与代码不同源就红，不用靠人记：
 
 ```bash
-mvn -o test -Dtest=HttpRouteLedgerTest#routesTsvIsInSyncWithLedger -Dp28.routes.write=true
+mvn -o test -Dtest=HttpRouteLedgerTest#routesTsvIsInSyncWithLedger -Dz.llm.bot.p28.routes.write=true
 ```
 
 分面（全部 `NONE(loopback-only)` 鉴权、`LOOPBACK_DEFAULT` 绑定）：

@@ -25,7 +25,7 @@ final class RealMcpHarness {
 
     /** surefire 的 cwd 是模块目录，仓库根的 acceptance 目录要在上一级找。 */
     static File acceptanceDir() {
-        String override = System.getProperty("zllm.bot.acceptance.dir");
+        String override = System.getProperty("z.llm.bot.acceptance.dir");
         if (override != null && !override.isEmpty()) {
             File f = new File(override);
             if (f.isDirectory()) {
@@ -46,7 +46,7 @@ final class RealMcpHarness {
         File guess = new File(cwd, "../_doc/005_testing/acceptance/p21").getAbsoluteFile();
         if (!new File(guess, REF_SERVER).isFile()) {
             throw new IllegalStateException("找不到 _doc/005_testing/acceptance/p21（从 " + cwd + " 往上找了一遍）"
-                    + "；可用 -Dzllm.bot.acceptance.dir= 指定");
+                    + "；可用 -Dz.llm.bot.acceptance.dir= 指定");
         }
         return guess;
     }

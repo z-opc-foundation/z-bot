@@ -37,16 +37,16 @@ public class SlashRegistrySkillCommandTest {
     @Before
     public void setUp() throws Exception {
         skillsDir = tmp.newFolder("skills");
-        prevDir = System.getProperty("zllm.bot.skills.dir");
-        prevEnabled = System.getProperty("zllm.bot.skills.commands");
-        System.setProperty("zllm.bot.skills.dir", skillsDir.getAbsolutePath());
-        System.setProperty("zllm.bot.skills.commands", "true");
+        prevDir = System.getProperty("z.llm.bot.skills.dir");
+        prevEnabled = System.getProperty("z.llm.bot.skills.commands");
+        System.setProperty("z.llm.bot.skills.dir", skillsDir.getAbsolutePath());
+        System.setProperty("z.llm.bot.skills.commands", "true");
     }
 
     @After
     public void tearDown() {
-        restore("zllm.bot.skills.dir", prevDir);
-        restore("zllm.bot.skills.commands", prevEnabled);
+        restore("z.llm.bot.skills.dir", prevDir);
+        restore("z.llm.bot.skills.commands", prevEnabled);
     }
 
     private static void restore(String key, String prev) {
@@ -137,8 +137,8 @@ public class SlashRegistrySkillCommandTest {
      */
     @Test
     public void environmentHiddenSkillStaysOutOfTableAndIsAccounted() throws Exception {
-        String prev = System.getProperty("zllm.bot.skills.environments");
-        System.setProperty("zllm.bot.skills.environments", "docker");
+        String prev = System.getProperty("z.llm.bot.skills.environments");
+        System.setProperty("z.llm.bot.skills.environments", "docker");
         try {
             install("kanbanonly", "/kanbanonly", "environments: [kanban]");
             install("dockerite", "/dockerite", "environments: [docker, kanban]");
@@ -152,9 +152,9 @@ public class SlashRegistrySkillCommandTest {
             assertTrue("要点名是谁没进: " + skip, skip.contains("kanbanonly"));
         } finally {
             if (prev == null) {
-                System.clearProperty("zllm.bot.skills.environments");
+                System.clearProperty("z.llm.bot.skills.environments");
             } else {
-                System.setProperty("zllm.bot.skills.environments", prev);
+                System.setProperty("z.llm.bot.skills.environments", prev);
             }
         }
     }
@@ -186,7 +186,7 @@ public class SlashRegistrySkillCommandTest {
     @Test
     public void skillCommandsCanBeSwitchedOff() throws Exception {
         install("p23demo", "/p23demo", null);
-        System.setProperty("zllm.bot.skills.commands", "false");
+        System.setProperty("z.llm.bot.skills.commands", "false");
         SlashRegistry r = SlashRegistry.withBuiltinCommands();
         assertTrue("关掉开关后不该有技能命令", r.skillCommandKeys().isEmpty());
         assertEquals(r.coreCommandNames().size(), r.all().size());

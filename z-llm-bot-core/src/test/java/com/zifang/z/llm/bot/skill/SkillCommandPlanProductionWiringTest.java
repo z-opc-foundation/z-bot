@@ -61,10 +61,10 @@ public class SkillCommandPlanProductionWiringTest {
     @Before
     public void setUp() throws Exception {
         skillsDir = tmp.newFolder("skills");
-        prevDir = System.getProperty("zllm.bot.skills.dir");
-        prevEnabled = System.getProperty("zllm.bot.skills.commands");
-        System.setProperty("zllm.bot.skills.dir", skillsDir.getAbsolutePath());
-        System.setProperty("zllm.bot.skills.commands", "true");
+        prevDir = System.getProperty("z.llm.bot.skills.dir");
+        prevEnabled = System.getProperty("z.llm.bot.skills.commands");
+        System.setProperty("z.llm.bot.skills.dir", skillsDir.getAbsolutePath());
+        System.setProperty("z.llm.bot.skills.commands", "true");
         // 真 BotAgent，但只用到 skillCommandPlan(...)：沙箱/会话都关在 TemporaryFolder 里，不碰 ~/.z-llm-bot
         agent = BotAgent.builder(null)
                 .provider(new UnusedProvider())
@@ -78,8 +78,8 @@ public class SkillCommandPlanProductionWiringTest {
         if (agent != null) {
             agent.shutdown();
         }
-        restore("zllm.bot.skills.dir", prevDir);
-        restore("zllm.bot.skills.commands", prevEnabled);
+        restore("z.llm.bot.skills.dir", prevDir);
+        restore("z.llm.bot.skills.commands", prevEnabled);
     }
 
     private static void restore(String key, String prev) {

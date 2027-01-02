@@ -1,5 +1,5 @@
 # p28a 路由台账 —— 由 HttpChannel.routes() 渲染，别手写这一份
-# 复算/再生成: mvn -o test -Dtest=HttpRouteLedgerTest#routesTsvIsInSyncWithLedger -Dp28.routes.write=true
+# 复算/再生成: mvn -o test -Dtest=HttpRouteLedgerTest#routesTsvIsInSyncWithLedger -Dz.llm.bot.p28.routes.write=true
 # 分母: 39 行 (方法粒度) / 29 条路径 (dispatch 字面量口径)
 method	path	shape	auth	bind_scope	shape_contract	row_count_from	defect
 GET	/	CONSOLE_HTML	NONE(loopback-only)	LOOPBACK_DEFAULT(opt-in via --host)	resource:/web/index.html	-	-

@@ -423,7 +423,7 @@ public class ExecEnvironmentSpiTest {
 
     /** 临时根必须在 {@code --config-dir} 那套里，不许碰 ~/.z-llm-bot，也不许写 /tmp（红线 3/4）。 */
     private static String tempDir(String label) {
-        File base = new File(System.getProperty("zllm.bot.p22.scratch",
+        File base = new File(System.getProperty("z.llm.bot.p22.scratch",
                 new File(System.getProperty("user.home"), ".cache/zllmbot-p22-lead/test")
                         .getAbsolutePath()), label);
         if (!base.isDirectory() && !base.mkdirs()) {

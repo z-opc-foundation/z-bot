@@ -34,8 +34,8 @@ import com.zifang.util.core.lang.StringUtil;
  *       但带上可读的降级说明 {@link Skill#setupNote}；缺 commands 只是建议性的（advisory）。</li>
  * </ul>
  *
- * <p>量测口子（单测 / 真进程 E2E 用，不改生产判定）：{@code -Dzllm.bot.skills.platform} 与
- * {@code -Dzllm.bot.skills.environments}（逗号分隔）可覆盖自动探测。</p>
+ * <p>量测口子（单测 / 真进程 E2E 用，不改生产判定）：{@code -Dz.llm.bot.skills.platform} 与
+ * {@code -Dz.llm.bot.skills.environments}（逗号分隔）可覆盖自动探测。</p>
  */
 public final class SkillLoader {
 
@@ -206,7 +206,7 @@ public final class SkillLoader {
 
     /** 当前 OS 的逻辑名：macos / linux / windows / unknown。 */
     public static String currentPlatform() {
-        String v = StringUtil.trimToEmpty(System.getProperty("zllm.bot.skills.platform"));
+        String v = StringUtil.trimToEmpty(System.getProperty("z.llm.bot.skills.platform"));
         if (v.isEmpty()) {
             v = StringUtil.trimToEmpty(System.getenv("ZLLM_BOT_SKILL_PLATFORM"));
         }
@@ -228,7 +228,7 @@ public final class SkillLoader {
 
     /** 当前激活的运行环境（hermes 同款：探测不到就当没有；空 = 不在任何已知环境里）。 */
     public static List<String> activeEnvironments() {
-        String v = StringUtil.trimToEmpty(System.getProperty("zllm.bot.skills.environments"));
+        String v = StringUtil.trimToEmpty(System.getProperty("z.llm.bot.skills.environments"));
         if (v.isEmpty()) {
             v = StringUtil.trimToEmpty(System.getenv("ZLLM_BOT_SKILL_ENVIRONMENTS"));
         }

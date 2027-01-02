@@ -13,7 +13,7 @@ public final class Sandbox {
 
     /**
      * @param rootPath 沙箱根；给空则回落到 profile 的 {@code workspace} 目录
-     *                 （{@code -Dzllm.bot.sandbox} &gt; {@code <configDir>/workspace}，见
+     *                 （{@code -Dz.llm.bot.sandbox} &gt; {@code <configDir>/workspace}，见
      *                 {@link com.zifang.z.llm.bot.config.BotConfig#resolveWorkspaceDir}）。
      */
     public Sandbox(String rootPath) {

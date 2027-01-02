@@ -14,7 +14,7 @@ import java.util.Properties;
  *
  * <p><b>为什么不进 {@code BotConfig}：</b>{@code config/BotConfig.java} 同期在
  * {@code w6-p14}/{@code w7-p23} 两支线里被改，工单明令禁写。这里只<em>复用</em>它既有的
- * 取键原语 —— {@link BotConfig#defaultConfigDir()}（{@code -Dzllm.bot.home > ZLLM_BOT_HOME > ~/.z-llm-bot}
+ * 取键原语 —— {@link BotConfig#defaultConfigDir()}（{@code -Dz.llm.bot.home > ZLLM_BOT_HOME > ~/.z-llm-bot}
  * 的单点解析，红线 1）和 {@code <profile>/config.properties} 这个文件名 ——
  * 读自己的 {@code exec.env.*} 键。<b>只读这一族键</b>，别的键（含 {@code minimax.api.key}）
  * 一律不碰、不打印、不进日志。</p>
@@ -108,7 +108,7 @@ public final class ExecEnvConfig {
     }
 
     public String raw(String key) {
-        String sys = StringUtil.trimToEmpty(System.getProperty(key));
+        String sys = StringUtil.trimToEmpty(System.getProperty(systemPropertyKey(key)));
         if (!sys.isEmpty()) {
             return sys;
         }
@@ -136,9 +136,9 @@ public final class ExecEnvConfig {
         return "";
     }
 
-    /** off / auto（大小写不敏感）；缺省 off。system property &gt; config.properties &gt; env。 */
+    /** off / auto（大小写不敏感）；缺省 off。system property（{@code -Dz.llm.bot.exec.env.*}）&gt; config.properties &gt; env。 */
     public boolean osSandboxEnabled() {
-        String v = firstNonEmpty(System.getProperty(KEY_OS_SANDBOX), props.getProperty(KEY_OS_SANDBOX),
+        String v = firstNonEmpty(System.getProperty(systemPropertyKey(KEY_OS_SANDBOX)), props.getProperty(KEY_OS_SANDBOX),
                 System.getenv("ZLLM_BOT_EXEC_ENV_OS_SANDBOX"));
         v = StringUtil.trimToEmpty(v).toLowerCase(Locale.ROOT);
         return "auto".equals(v) || "on".equals(v) || "true".equals(v);
@@ -146,14 +146,14 @@ public final class ExecEnvConfig {
 
     /** 沙箱内禁出站网络？缺省 true；显式 false/off/0 才放网。 */
     public boolean osSandboxNetworkRestricted() {
-        String v = firstNonEmpty(System.getProperty(KEY_OS_SANDBOX_NETWORK), props.getProperty(KEY_OS_SANDBOX_NETWORK),
+        String v = firstNonEmpty(System.getProperty(systemPropertyKey(KEY_OS_SANDBOX_NETWORK)), props.getProperty(KEY_OS_SANDBOX_NETWORK),
                 System.getenv("ZLLM_BOT_EXEC_ENV_OS_SANDBOX_NETWORK"));
         v = StringUtil.trimToEmpty(v).toLowerCase(Locale.ROOT);
         return !"false".equals(v) && !"off".equals(v) && !"0".equals(v);
     }
 
     public java.util.List<String> osSandboxAdditionalWritePaths() {
-        String v = firstNonEmpty(System.getProperty(KEY_OS_SANDBOX_WRITE), props.getProperty(KEY_OS_SANDBOX_WRITE),
+        String v = firstNonEmpty(System.getProperty(systemPropertyKey(KEY_OS_SANDBOX_WRITE)), props.getProperty(KEY_OS_SANDBOX_WRITE),
                 System.getenv("ZLLM_BOT_EXEC_ENV_OS_SANDBOX_WRITE"));
         java.util.List<String> out = new java.util.ArrayList<String>();
         if (v == null) {
@@ -166,6 +166,10 @@ public final class ExecEnvConfig {
             }
         }
         return out;
+    }
+
+    private static String systemPropertyKey(String key) {
+        return "z.llm.bot." + key;
     }
 
     private static String firstNonEmpty(String... candidates) {
