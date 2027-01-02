@@ -32,8 +32,8 @@
     <packaging>pom</packaging>
 
     <name>z-bot :: root</name>
-    <description>本地 agent 应用: CLI + HTTP 双通道 + sandbox + 内置 z-agent-kernel runtime / Local Agent App, cc/Hermes style</description>
-    <url>https://github.com/z-opc-foundation/z-bot</url>
+    <description>Agent 桌面端: Tauri 2 桌面壳 + 本地 agent 引擎 (CLI / HTTP+SSE / MCP / ACP), 内置 z-agent-kernel runtime</description>
+    <url>https://github.com/z-opc-foundation/z-llm-bot</url>
 
     <licenses>
         <license>
@@ -56,9 +56,9 @@
         </developer>
     </developers>
     <scm>
-        <connection>scm:git:https://github.com/z-opc-foundation/z-bot.git</connection>
-        <developerConnection>scm:ssh:git@github.com/z-opc-foundation/z-bot.git</developerConnection>
-        <url>https://github.com/z-opc-foundation/z-bot</url>
+        <connection>scm:git:https://github.com/z-opc-foundation/z-llm-bot.git</connection>
+        <developerConnection>scm:ssh:git@github.com/z-opc-foundation/z-llm-bot.git</developerConnection>
+        <url>https://github.com/z-opc-foundation/z-llm-bot</url>
         <tag>HEAD</tag>
     </scm>
 

@@ -8,7 +8,7 @@
   <packaging>pom</packaging>
   <name>z-bot :: desktop-packager</name>
   <description>jpackage 桌面分发包配置: macOS .dmg / Windows .exe / Linux .deb</description>
-  <url>https://github.com/z-opc-foundation/z-bot/z-bot-desktop-packager</url>
+  <url>https://github.com/z-opc-foundation/z-llm-bot/z-bot-desktop-packager</url>
   <licenses>
     <license>
       <name>MIT License</name>
@@ -30,8 +30,8 @@
     </developer>
   </developers>
   <scm>
-    <connection>scm:git:https://github.com/z-opc-foundation/z-bot.git/z-bot-desktop-packager</connection>
-    <developerConnection>scm:ssh:git@github.com/z-opc-foundation/z-bot.git/z-bot-desktop-packager</developerConnection>
-    <url>https://github.com/z-opc-foundation/z-bot/z-bot-desktop-packager</url>
+    <connection>scm:git:https://github.com/z-opc-foundation/z-llm-bot.git/z-bot-desktop-packager</connection>
+    <developerConnection>scm:ssh:git@github.com/z-opc-foundation/z-llm-bot.git/z-bot-desktop-packager</developerConnection>
+    <url>https://github.com/z-opc-foundation/z-llm-bot/z-bot-desktop-packager</url>
   </scm>
 </project>

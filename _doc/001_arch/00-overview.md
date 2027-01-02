@@ -2,7 +2,7 @@
 
 ## 1. 项目简介
 
-z-bot 是 z-opc-foundation 的**本地 agent 应用**（Claude Code / hermes-agent 同型）：在自己这台机器上跑一个能长期干活的 agent —— 终端 CLI（交互式 repl 与一次性提问）、HTTP/SSE + 内置 web 控制台、常驻多通道 gateway（HTTP / webhook / 飞书 / 钉钉），带工具沙箱、SQLite 会话库、技能装载与 MCP / ACP 接入，runtime 依赖 `z-agent-kernel`。
+z-llm-bot 是 z-opc-foundation 的**Agent 桌面端**（Claude Code / hermes-agent 同型）：Tauri 2 桌面壳 `z-bot-desk` + 本地 agent 引擎 `z-bot-core` —— 在自己这台机器上跑一个能长期干活的 agent，提供终端 CLI（交互式 repl 与一次性提问）、HTTP/SSE + 内置 web 控制台、常驻多通道 gateway（HTTP / webhook / 飞书 / 钉钉），带工具沙箱、SQLite 会话库、技能装载与 MCP / ACP 接入，runtime 依赖 `z-agent-kernel`。Maven 坐标与 CLI 仍沿用 `z-bot`。
 
 它解决的是"模型与 key 归我自己的 profile，会话与台账落在本地 `state.db`，命令在沙箱里执行并走审批闸门"。对外它说四种面：**终端**、**HTTP/SSE**、**MCP**（既能当 client，也能 `mcp serve` 反过来把自己当只读 server）、**ACP**（IDE 走 stdio 接入）。
 
@@ -13,7 +13,7 @@ z-bot 是 z-opc-foundation 的**本地 agent 应用**（Claude Code / hermes-age
 ## 2. 模块架构
 
 ```
-z-bot/
+z-llm-bot/
 ├── pom.xml                       # 聚合 POM：z-boot-parent:1.2.4 + <revision>0.2.1</revision> + 12 条 kernel 直接 DM
 ├── z-bot-core/                   # 唯一有代码的模块（jar / shade 件，mainClass=com.zifang.z.bot.ZBot）
 │   └── src/main/java/com/zifang/z/bot/
@@ -40,6 +40,7 @@ z-bot/
 ├── z-bot-core/src/main/resources/
 │   ├── web/index.html                                   # 内置控制台（打进 jar 的单文件页面）
 │   └── com/zifang/z/bot/channel/channels.builtin.properties  # 通道注册表缺省档
+├── z-bot-desk/                  # Tauri 2 桌面壳（React + Vite + Rust，build-dmg.sh 打 .dmg）
 ├── z-bot-desktop-packager/      # 只有 pom.xml（jpackage 配置，无 src）—— .dmg / .exe / .deb
 ├── _frontend/                   # 两套前端工程：z-bot-suit（壳）+ z-bot-component（页面）
 └── _doc/                        # 001_arch（roadmap）+ 005_testing（验收证据），共 157 个文件

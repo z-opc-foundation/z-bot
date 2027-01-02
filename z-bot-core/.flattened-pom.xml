@@ -7,7 +7,7 @@
   <version>0.2.1</version>
   <name>z-bot :: core</name>
   <description>本地 agent 应用: LLM client + Agent runtime + CLI + HTTP server</description>
-  <url>https://github.com/z-opc-foundation/z-bot/z-bot-core</url>
+  <url>https://github.com/z-opc-foundation/z-llm-bot/z-bot-core</url>
   <licenses>
     <license>
       <name>MIT License</name>
@@ -29,9 +29,9 @@
     </developer>
   </developers>
   <scm>
-    <connection>scm:git:https://github.com/z-opc-foundation/z-bot.git/z-bot-core</connection>
-    <developerConnection>scm:ssh:git@github.com/z-opc-foundation/z-bot.git/z-bot-core</developerConnection>
-    <url>https://github.com/z-opc-foundation/z-bot/z-bot-core</url>
+    <connection>scm:git:https://github.com/z-opc-foundation/z-llm-bot.git/z-bot-core</connection>
+    <developerConnection>scm:ssh:git@github.com/z-opc-foundation/z-llm-bot.git/z-bot-core</developerConnection>
+    <url>https://github.com/z-opc-foundation/z-llm-bot/z-bot-core</url>
   </scm>
   <dependencies>
     <dependency>

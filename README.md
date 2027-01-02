@@ -1,8 +1,8 @@
-# z-bot
+# z-llm-bot
 
-> 本地 agent 应用（Claude Code / hermes-agent 同型）：终端 CLI（repl 与一次性提问）+ HTTP/SSE web 控制台
-> + 常驻多通道 gateway（HTTP / webhook / 飞书 / 钉钉），带工具沙箱、SQLite 会话库、技能与 MCP/ACP 接入，
-> runtime 走 `z-agent-kernel`。
+> Agent 桌面端（Claude Code / hermes-agent 同型）：Tauri 2 桌面壳 `z-bot-desk` + 本地 agent 引擎 `z-bot-core`
+> （终端 CLI（repl 与一次性提问）+ HTTP/SSE web 控制台 + 常驻多通道 gateway（HTTP / webhook / 飞书 / 钉钉）），
+> 带工具沙箱、SQLite 会话库、技能与 MCP/ACP 接入，runtime 走 `z-agent-kernel`。Maven 坐标与 CLI 仍沿用 `z-bot`。
 
 它解决的是"我这台机器上有一个能长期干活的 agent"：模型/key 归你自己的 profile，会话与台账落在本地
 `state.db`，命令在沙箱里执行并走审批闸门；对外它说四种面 —— 终端、HTTP/SSE（含内置 web 控制台）、
@@ -18,7 +18,7 @@ MCP（既是 client 也能 `mcp serve` 反当 server）、ACP（IDE 走 stdio �
 
 | 项 | 值 | 怎么自己验一遍 |
 |---|---|---|
-| 仓库 | `z-bot`（本地 agent 应用；`z-bot-core` 是唯一有代码的模块） | `ls -d */` |
+| 仓库 | `z-llm-bot`（Agent 桌面端；`z-bot-desk` 是 Tauri 2 桌面壳，`z-bot-core` 是本地 agent 引擎；Maven 坐标与 CLI 仍沿用 `z-bot`） | `ls -d */` |
 | Maven 坐标 | `io.github.yuku123:z-bot`（聚合 `pom`）/ `:z-bot-core`（`jar`，shade 件）/ `:z-bot-desktop-packager`（`pom`） | `grep -n '<artifactId>\|<packaging>' pom.xml */pom.xml` |
 | 当前源码版本 | `0.2.1`（根 POM `<revision>`，唯一真源；CI-friendly versions + `flatten-maven-plugin` 1.7.2 `flattenMode=oss`。源码侧的自报版本面值集中在 `z-bot-core/src/main/java/com/zifang/z/bot/BuildInfo.java` 的 `REVISION` 一格，其余各处一律从它派生；两处没对齐由 `BuildInfoDriftTest` 判红，三支具名变异验过牙） | `grep -n '<revision>' pom.xml` |
 | 父项目 | `io.github.yuku123:z-boot-parent:1.2.6`（`<relativePath/>` 留空，parent 在 repo1 不在磁盘；第三方地板与兄弟仓权威表均已并入 parent 自身） | `grep -n -A4 '<parent>' pom.xml` |
@@ -26,7 +26,7 @@ MCP（既是 client 也能 `mcp serve` 反当 server）、ACP（IDE 走 stdio �
 | 内核 pin | `z-agent-kernel.version=0.2.1`（本仓按坐标写 12 条直接 DM 顶住 fleet 的 0.1.1；repo1 实测 12 件 `0.2.1` 全部 200 ⇒ 已可解析） | `grep -n 'z-agent-kernel.version' pom.xml` |
 | 默认端口 | http 控制台 `8080` · webhook `8090` · 飞书 `9101` · 钉钉 `9102`；**缺省只绑 `127.0.0.1`** | `cat z-bot-core/src/main/resources/com/zifang/z/bot/channel/channels.builtin.properties` |
 | 运行口径 | Java 17（`maven.compiler.source/target=17` 由 `z-boot-parent:1.2.6` 下发，本仓不重抄）· **不引 Spring** | `curl -s https://repo1.maven.org/maven2/io/github/yuku123/z-boot-parent/1.0.21/z-boot-parent-1.0.21.pom \| grep maven.compiler` |
-| 模块 | 2 支：`z-bot-core`（全部代码与测试）、`z-bot-desktop-packager`（jpackage 配置，无 `src`） | `grep -n '<module>' pom.xml` |
+| 模块 | Maven reactor 2 支：`z-bot-core`（引擎全部代码与测试）、`z-bot-desktop-packager`（jpackage 配置，无 `src`）；另有 `z-bot-desk`（Tauri 2 桌面壳）与 `_frontend`（网页前端 Vite 工程） | `grep -n '<module>' pom.xml` |
 | 最近更新 | 2026-09-30 | — |
 
 ---
@@ -89,10 +89,10 @@ MCP（既是 client 也能 `mcp serve` 反当 server）、ACP（IDE 走 stdio �
 ## 🏗️ 项目结构
 
 ```
-z-bot/
+z-llm-bot/
 ├── pom.xml                        # 聚合 POM：z-boot-parent:1.2.6 + <revision>0.2.1</revision> + 12 条 kernel 直接 DM
 ├── LICENSE                        # MIT
-├── z-bot-core/                    # 唯一有代码的模块（jar / shade）
+├── z-bot-core/                    # 本地 agent 引擎（jar / shade）
 │   ├── pom.xml                    # finalName=z-bot-core，shade 3.6.0，mainClass=com.zifang.z.bot.ZBot
 │   └── src/
 │       ├── main/java/com/zifang/z/bot/
@@ -119,7 +119,9 @@ z-bot/
 │       └── main/resources/
 │           ├── web/index.html                                   # 内置控制台
 │           └── com/zifang/z/bot/channel/channels.builtin.properties
+├── z-bot-desk/                    # Tauri 2 桌面壳（React + Vite + Rust，build-dmg.sh 打 .dmg）
 ├── z-bot-desktop-packager/        # 只有 pom.xml（无 src、无 target、无 dist）
+├── _frontend/                     # 网页前端 Vite 工程：z-bot-suit（壳）+ z-bot-component（页面）
 └── _doc/                          # 见文末「文档目录」
 ```
 
@@ -128,7 +130,7 @@ z-bot/
 复算：`find z-bot-core/src/main/java -name '*.java' | wc -l`。
 
 仓里**没有** `Dockerfile`、`docker-compose*.yml`、`deploy/`、`k8s/`、`Makefile`（`find . -maxdepth 2` 实测无命中），
-也没有 `frontend` 工程 —— 控制台是打进 jar 的单文件 `web/index.html`。
+桌面端壳在 `z-bot-desk/`（Tauri 2 + React/Vite），网页前端在 `_frontend/`；内置控制台仍是打进 jar 的单文件 `web/index.html`。
 
 ---
 
@@ -529,7 +531,6 @@ _Maintained by the z-opc-foundation organization._
 | [z-beat](https://github.com/z-opc-foundation/z-beat) | 轻量服务端日志采集代理（Z-BEAT）——按 z-observer 帧协议采集上报，配 z-observer / z-olap 消费 |
 | [z-biz](https://github.com/z-opc-foundation/z-biz) | 商务外壳域——客户/合同/票据/对账四聚合 |
 | [z-boot](https://github.com/z-opc-foundation/z-boot) | Spring Boot Starter 聚合仓 + 版本权威（火车制）——唯一消费入口 z-boot-parent |
-| [z-bot](https://github.com/z-opc-foundation/z-bot) | 本地 agent 应用——终端 CLI + HTTP/SSE web 控制台 + 多通道 gateway（飞书/钉钉/webhook） **（本仓）** |
 | [z-cache](https://github.com/z-opc-foundation/z-cache) | RESP2 协议兼容的分布式内存缓存——Java 8 + Netty，Redis 客户端零修改直连 |
 | [z-camuda](https://github.com/z-opc-foundation/z-camuda) | 【已退役·归档】基于 Camunda 的工作流封装层（原 z-wf 改名，与现行 z-wf 无共同历史） |
 | [z-chaos](https://github.com/z-opc-foundation/z-chaos) | 纯 z-util 生态的 Java 混沌工程/故障注入工具（对标 ChaosBlade 的 JVM 方法级注入面）——attach 运行中 JVM，不改代码不重启，对指定类/方法注入延迟/异常/返回空值/比例抽样故障，destroy/reset 秒级回滚字节码 |
@@ -561,6 +562,7 @@ _Maintained by the z-opc-foundation organization._
 | [z-laya](https://github.com/z-opc-foundation/z-laya) | 本地决策模型服务与语料/训练管理台——Jev 兼容的结构化判定（choice/score/noul 带概率），自养语料与模型（2026-12-30 建仓并推送；此前本地无 .git） |
 | [z-lc](https://github.com/z-opc-foundation/z-lc) | 低代码平台——DB 驱动通用 CRUD 引擎 + 报表/模型设计框架 |
 | [z-llm-agent](https://github.com/z-opc-foundation/z-llm-agent) | CLI Agent 服务化——把本机 CLI agent（CC/Hermes/Qoder 等）暴露成 OpenAI 兼容对话 API |
+| [z-llm-bot](https://github.com/z-opc-foundation/z-llm-bot) | Agent 桌面端——Tauri 2 桌面壳 + 本地 agent 引擎（终端 CLI + HTTP/SSE web 控制台 + 多通道 gateway，飞书/钉钉/webhook） **（本仓）** |
 | [z-llm-gateway](https://github.com/z-opc-foundation/z-llm-gateway) | LLM 网关——OpenAI/Anthropic 双协议面 + 多 vendor 凭据池、限流与 token 记账 |
 | [z-llm-msghub](https://github.com/z-opc-foundation/z-llm-msghub) | msgHub 中心消息路由——WebSocket 中心枢纽 + Agent 侧客户端 SDK |
 | [z-mcp](https://github.com/z-opc-foundation/z-mcp) | MCP 服务端 + 上游聚合网关——Java 8 手写协议层，Spring Boot 自动装配 |
